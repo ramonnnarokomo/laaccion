@@ -42,19 +42,37 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
  */
 const nativeFetch = globalThis.fetch.bind(globalThis);
 const apiOrigin = new URL(API_URL).origin;
-globalThis.fetch = (input: string | URL | globalThis.Request, init?: RequestInit) => {
+globalThis.fetch = async (input: string | URL | globalThis.Request, init?: RequestInit) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  let target: string | null = null;
   try {
     const url = new URL(raw);
-    if (url.origin !== apiOrigin && url.pathname.startsWith('/api/v1/')) {
-      const target = API_URL + url.pathname + url.search;
-      return nativeFetch(input instanceof globalThis.Request ? new globalThis.Request(target, input) : target, init);
-    }
+    if (url.origin !== apiOrigin && url.pathname.startsWith('/api/v1/')) target = API_URL + url.pathname + url.search;
   } catch {
     // URL relativa o no válida: se deja tal cual
   }
-  return nativeFetch(input, init);
+  if (!target) return nativeFetch(input, init);
+  const method = (init?.method ?? (input instanceof globalThis.Request ? input.method : 'GET')).toUpperCase();
+  const res = await nativeFetch(input instanceof globalThis.Request ? new globalThis.Request(target, input) : target, init);
+  return method === 'GET' ? cacheableForTransfer(res) : res;
 };
+
+/**
+ * Spring Security marca todas las respuestas con «Cache-Control: no-cache, no-store» y la API
+ * pública manda además una cookie XSRF-TOKEN nueva. Con cualquiera de las dos, Angular se niega a
+ * guardar la respuesta en la caché de transferencia, y el navegador vuelve a pedir el artículo al
+ * hidratar. El renderizador de Google no podía hacer esa segunda petición, y la página caía en
+ * estado de error: «noindex» y canónica a la portada (así se desindexaron los artículos en nov. 2026).
+ * Estas respuestas solo las usa el SSR para pintar la página y nunca llegan así al navegador, así
+ * que se les quitan esas cabeceras.
+ */
+function cacheableForTransfer(res: Response): Response {
+  const headers = new Headers(res.headers);
+  for (const name of ['set-cookie', 'cache-control', 'pragma', 'expires', 'content-encoding', 'content-length']) {
+    headers.delete(name);
+  }
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -174,6 +192,10 @@ const makeProxy = (timeoutMs: number) => createProxyMiddleware<ExpressRequest, E
       proxyReq.setHeader('X-Forwarded-Proto', req.protocol);
       proxyReq.setHeader('X-Forwarded-Host', req.get('host') ?? '');
     },
+    proxyRes: (proxyRes, req) => {
+      // El JSON de la API se puede rastrear (ver robots.txt) pero no indexar. Las imágenes de /media sí.
+      if (req.originalUrl.startsWith('/api/')) proxyRes.headers['x-robots-tag'] = 'noindex';
+    },
     error: (_err, _req, res) => {
       const out = res as ExpressResponse;
       if (!out.headersSent) {
@@ -204,7 +226,10 @@ app.get('/robots.txt', (_req, res) => {
       'User-agent: *',
       'Allow: /',
       'Disallow: /panel',
-      'Disallow: /api/',
+      // La API pública no se bloquea: Google la necesita si alguna vez tiene que pintar la página con
+      // JavaScript. Va marcada con X-Robots-Tag: noindex para que el JSON no salga en los resultados.
+      'Disallow: /api/v1/admin/',
+      'Disallow: /api/v1/auth/',
       '',
       `Sitemap: ${SITE_URL}/sitemap.xml`,
       `Sitemap: ${SITE_URL}/news-sitemap.xml`,
