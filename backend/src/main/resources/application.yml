@@ -84,6 +84,20 @@ app:
     max-input-chars: 60000
     per-user-per-minute: 6
     per-user-per-day: 60
+  # Publicador automático: recoge los artículos que deja la tarea de redacción en un repo privado de
+  # GitHub y los publica con la cuenta genérica de LA ACCIÓN. Apagado hasta poner el token.
+  autopub:
+    enabled: ${APP_AUTOPUB_ENABLED:false}
+    # Token de GitHub de solo lectura (Contents: Read-only) sobre el repo de redacción.
+    github-token: ${APP_AUTOPUB_GITHUB_TOKEN:}
+    repo: ${APP_AUTOPUB_REPO:ramonnnarokomo/laaccion-redaccion}
+    branch: ${APP_AUTOPUB_BRANCH:main}
+    folder: articulos
+    author-email: ${APP_AUTOPUB_AUTHOR_EMAIL:laaccion@laaccion.com}
+    byline: "LA ACCIÓN"
+    sections: la-accion,la-asociacion
+    min-hours-between: 18
+    poll-delay: PT10M
   storage:
     type: ${APP_STORAGE_TYPE:s3}
     local:

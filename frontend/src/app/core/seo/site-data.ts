@@ -37,8 +37,14 @@ export function findEditor(name: string): Editor | undefined {
   return EDITORS.find((e) => same(e.name, name));
 }
 
-/** Autor de un texto: si es uno de los editores, enlazado a su ficha en Quiénes somos. */
+/**
+ * Autor de un texto: si es uno de los editores, enlazado a su ficha en Quiénes somos; si firma la
+ * propia redacción (LA ACCIÓN), la organización y no una persona inventada.
+ */
 export function authorNode(name: string): Record<string, unknown> {
+  if (same(name, SITE_NAME)) {
+    return { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: SITE_NAME, url: absoluteUrl('/') };
+  }
   const editor = findEditor(name);
   if (!editor) return { '@type': 'Person', name };
   return { '@type': 'Person', '@id': personId(editor), name: editor.name, url: personId(editor), worksFor: { '@id': ORG_ID } };

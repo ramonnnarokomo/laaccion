@@ -79,6 +79,21 @@ public class ImageService {
         } catch (IOException ex) {
             throw new BadRequestException("No se ha podido leer la imagen enviada.");
         }
+        return store(data, me);
+    }
+
+    /**
+     * Guarda una imagen ya leída en memoria a nombre de {@code me}. La usa la subida del panel y el
+     * publicador automático; aplica las mismas comprobaciones de tamaño y formato real.
+     */
+    @Transactional
+    public ImageResponse store(byte[] data, AppUserPrincipal me) {
+        if (data == null || data.length == 0) {
+            throw new BadRequestException("No se ha enviado ninguna imagen.");
+        }
+        if (data.length > properties.images().maxSizeBytes()) {
+            throw new BadRequestException("La imagen supera el tamaño máximo permitido.");
+        }
 
         // Tipo real por contenido; se ignoran el nombre y el Content-Type que manda el cliente.
         ImageType type = ImageTypeDetector.detect(data)
