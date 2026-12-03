@@ -109,7 +109,7 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
       <h3><a [routerLink]="['/articulo', a.slug]">{{ a.title }}</a></h3>
       <p>{{ a.dek || a.summary }}</p>
       <div class="story-meta">
-        <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time> · {{ a.readingMinutes }} min
+        Por {{ a.author }} · <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time> · {{ a.readingMinutes }} min
       </div>
     </article>
   `,

@@ -89,6 +89,9 @@
 .side-note {
   border-left: 1px solid var(--line);
   padding: 8px 0 8px 20px;
+  .side-byline {
+    margin: -4px 0 12px;
+  }
   h2 {
     font-size: 25px;
     line-height: 1.05;

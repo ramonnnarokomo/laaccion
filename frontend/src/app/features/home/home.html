@@ -46,6 +46,9 @@
           <a class="section-label" [routerLink]="['/seccion', side.category.slug]">{{ side.category.name }}</a>
           <h2><a [routerLink]="['/articulo', side.slug]">{{ side.title }}</a></h2>
           <p>{{ side.dek || side.summary }}</p>
+          <div class="story-meta side-byline">
+            Por {{ side.author }} · <time [attr.datetime]="side.publishedAt">{{ side.publishedAt | fecha }}</time>
+          </div>
           <a class="read-link" [routerLink]="['/articulo', side.slug]">Leer&nbsp; ↗</a>
         }
         <div class="small-rule"></div>

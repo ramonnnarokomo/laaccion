@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, Scroll } from '@angular/router';
 import { filter } from 'rxjs';
+import { EDITORS } from '../../core/seo/site-data';
 
 interface NavItem {
   label: string;
@@ -63,7 +64,10 @@ interface NavItem {
       </main>
 
       <footer class="site-footer">
-        <span>© {{ year }} LA ACCIÓN · Publicación independiente</span>
+        <span>
+          © {{ year }} LA ACCIÓN · Publicación independiente · Editores:
+          <a routerLink="/quienes-somos">{{ editors }}</a>
+        </span>
         <nav aria-label="Información legal">
           <a routerLink="/quienes-somos">Quiénes somos</a>
           <a routerLink="/aviso-legal">Aviso legal</a>
@@ -156,6 +160,8 @@ export class PublicLayout {
   }
 
   /** Año en hora de Madrid (igual en servidor y navegador). */
+  /** «Alberto Marín Burguillo y Ramón Ángel Nnar Okomo»: en el pie de todas las páginas, para lectores y buscadores. */
+  protected readonly editors = new Intl.ListFormat('es', { type: 'conjunction' }).format(EDITORS.map((e) => e.name));
   protected readonly year = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', year: 'numeric' }).format(new Date());
 
   protected readonly nav: NavItem[] = [
