@@ -29,6 +29,7 @@ export class ArticleEditor {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly editorRef = viewChild(RichEditor);
+  private readonly aiAssist = viewChild(AiAssist);
   private readonly document = inject(DOCUMENT);
   private readonly bodyField = viewChild<ElementRef<HTMLElement>>('bodyField');
   /** Deja de seguir el tamaño visible de la pantalla (lo usa el modo ampliado). */
@@ -153,7 +154,12 @@ export class ArticleEditor {
     };
   }
 
+  /** Si el asistente de ese campo está minimizado (pensando o con respuesta), lo recupera en vez de empezar de cero. */
   protected openAssistant(field: AiField): void {
+    if (this.assistant() === field) {
+      this.aiAssist()?.restore();
+      return;
+    }
     this.assistant.set(field);
   }
 
