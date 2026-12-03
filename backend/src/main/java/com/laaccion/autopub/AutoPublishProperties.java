@@ -44,7 +44,7 @@ public record AutoPublishProperties(
         folder = StringUtils.hasText(folder) ? folder.trim().replaceAll("^/+|/+$", "") : "articulos";
         authorEmail = StringUtils.hasText(authorEmail) ? authorEmail.trim().toLowerCase() : "laaccion@laaccion.com";
         byline = StringUtils.hasText(byline) ? byline.trim() : "LA ACCIÓN";
-        sections = sections == null || sections.isEmpty() ? List.of("la-accion") : List.copyOf(sections);
+        sections = sections == null || sections.isEmpty() ? List.of("la-accion", "la-asociacion") : List.copyOf(sections);
         aiNotice = StringUtils.hasText(aiNotice) ? aiNotice.trim() : DEFAULT_NOTICE;
         minHoursBetween = minHoursBetween > 0 ? minHoursBetween : 18;
     }
