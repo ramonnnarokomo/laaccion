@@ -95,7 +95,8 @@ app:
     folder: articulos
     author-email: ${APP_AUTOPUB_AUTHOR_EMAIL:laaccion@laaccion.com}
     byline: "LA ACCIÓN"
-    sections: la-accion,la-asociacion
+    # Solo actualidad en La Acción (3/12/2026). Para abrir más secciones: APP_AUTOPUB_SECTIONS=la-accion,la-asociacion
+    sections: ${APP_AUTOPUB_SECTIONS:la-accion}
     min-hours-between: 18
     poll-delay: PT10M
   storage:
