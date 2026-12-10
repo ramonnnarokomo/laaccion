@@ -211,6 +211,23 @@ const proxy = makeProxy(30_000);
 // El asistente de IA tarda más (el modelo razona y el back puede reintentar): hasta 150 s.
 const aiProxy = makeProxy(150_000);
 
+/**
+ * Direcciones de la web que tenía antes el dominio (Search Console las sigue rastreando):
+ * las portadas antiguas van a la nuestra y el resto responde 410, que le dice a Google que no van a
+ * volver y las quita antes que un 404.
+ */
+const LEGACY_HOME = /^\/(index\.(php|html?)|default\.aspx?)$/i;
+const LEGACY_GONE = /^\/(content|wp-admin|wp-content|wp-includes|wp-login\.php|xmlrpc\.php|cgi-bin)(\/|$)/i;
+app.use((req, res, next) => {
+  if (LEGACY_HOME.test(req.path)) return res.redirect(301, '/');
+  if (LEGACY_GONE.test(req.path)) {
+    res.setHeader('X-Robots-Tag', 'noindex');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.status(410).type('text/plain').send('Esta dirección ya no existe.');
+  }
+  next();
+});
+
 app.use('/api/v1/admin/ai', aiProxy);
 app.use('/api', proxy);
 app.use('/media', proxy);
@@ -371,6 +388,8 @@ app.get('/rss.xml', async (_req, res) => {
         `<atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>\n${items}\n</channel>\n</rss>\n`
       );
     });
+    // El RSS es para lectores de feeds, no una página que deba salir en Google.
+    res.setHeader('X-Robots-Tag', 'noindex');
     res.type('application/rss+xml').setHeader('Cache-Control', 'public, max-age=600');
     res.send(body);
   } catch {
