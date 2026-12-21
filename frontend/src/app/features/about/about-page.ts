@@ -95,7 +95,7 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
           contextualizar y argumentar sin sustituir el razonamiento por consignas.
         </p>
 
-        <h2>Editores</h2>
+        <h2 id="editores">Editores</h2>
         <div class="editors">
           @for (e of editors; track e.id) {
             <section class="editor" [id]="e.id">

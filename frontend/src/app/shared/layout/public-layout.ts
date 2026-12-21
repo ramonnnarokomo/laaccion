@@ -66,7 +66,7 @@ interface NavItem {
       <footer class="site-footer">
         <span>
           © {{ year }} LA ACCIÓN · Publicación independiente · Editores:
-          <a routerLink="/quienes-somos">{{ editors }}</a>
+          <a routerLink="/quienes-somos" fragment="editores">{{ editors }}</a>
         </span>
         <nav aria-label="Información legal">
           <a routerLink="/quienes-somos">Quiénes somos</a>

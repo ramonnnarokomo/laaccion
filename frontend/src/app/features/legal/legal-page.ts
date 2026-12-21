@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
+import { EDITORS } from '../../core/seo/site-data';
 
 type LegalKind = 'aviso' | 'privacidad' | 'cookies';
 
@@ -56,6 +57,8 @@ const META: Record<LegalKind, { title: string; path: string }> = {
 })
 export class LegalPage {
   protected readonly kind: LegalKind = inject(ActivatedRoute).snapshot.data['legal'];
+  /** Los mismos editores que en Quiénes somos y en el pie (site-data.ts), para que no se desincronicen. */
+  protected readonly editors = new Intl.ListFormat('es', { type: 'conjunction' }).format(EDITORS.map((e) => e.name));
 
   constructor() {
     const meta = META[this.kind];
