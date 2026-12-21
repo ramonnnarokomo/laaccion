@@ -9,11 +9,16 @@ export interface Editor {
   name: string;
   /** Ancla en /quienes-somos. */
   id: string;
+  /** Lo que se dice de él en Quiénes somos. */
+  role: string;
+  /** Cofundador: sale como `founder` de la organización en los datos estructurados. */
+  founder: boolean;
 }
 
 export const EDITORS: readonly Editor[] = [
-  { name: 'Alberto Marín Burguillo', id: 'alberto-marin-burguillo' },
-  { name: 'Ramón Ángel Nnar Okomo', id: 'ramon-angel-nnar-okomo' },
+  { name: 'Alberto Marín Burguillo', id: 'alberto-marin-burguillo', role: 'Editor y cofundador de LA ACCIÓN.', founder: true },
+  { name: 'Ramón Ángel Nnar Okomo', id: 'ramon-angel-nnar-okomo', role: 'Editor y cofundador de LA ACCIÓN.', founder: true },
+  { name: 'Arturo Allepuz Conesa', id: 'arturo-allepuz-conesa', role: 'Editor de LA ACCIÓN.', founder: false },
 ];
 
 export const CONTACT_EMAIL = 'contacto@laaccion.com';
@@ -61,7 +66,7 @@ export function organizationNode(): Record<string, unknown> {
     description: 'Periódico independiente de pensamiento, cultura y democracia.',
     email: CONTACT_EMAIL,
     foundingDate: '2026',
-    founder: EDITORS.map((e) => ({ '@type': 'Person', '@id': personId(e), name: e.name })),
+    founder: EDITORS.filter((e) => e.founder).map((e) => ({ '@type': 'Person', '@id': personId(e), name: e.name })),
     publishingPrinciples: absoluteUrl('/texto-fundacional'),
     ...(SOCIAL_PROFILES.length ? { sameAs: [...SOCIAL_PROFILES] } : {}),
   };

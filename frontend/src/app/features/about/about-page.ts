@@ -100,7 +100,7 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
           @for (e of editors; track e.id) {
             <section class="editor" [id]="e.id">
               <h3>{{ e.name }}</h3>
-              <p>Editor y cofundador de LA ACCIÓN.</p>
+              <p>{{ e.role }}</p>
             </section>
           }
         </div>

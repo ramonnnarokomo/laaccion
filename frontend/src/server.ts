@@ -449,7 +449,7 @@ app.get('/llms.txt', async (_req, res) => {
         '# LA ACCIÓN',
         '',
         '> Periódico independiente y sin ánimo de lucro de pensamiento, cultura y democracia, editado en España por ' +
-          'Alberto Marín Burguillo y Ramón Ángel Nnar Okomo. Su línea editorial parte de una premisa: nunca ha existido ' +
+          'Alberto Marín Burguillo, Ramón Ángel Nnar Okomo y Arturo Allepuz Conesa. Su línea editorial parte de una premisa: nunca ha existido ' +
           'una democracia formal en España.',
         '',
         'Todos los textos van firmados por su autor y fechados. Las encuestas son anónimas y abiertas a los lectores. ' +
