@@ -4,7 +4,6 @@ import com.laaccion.auth.AuthDtos.ChangePasswordRequest;
 import com.laaccion.auth.AuthDtos.LoginRequest;
 import com.laaccion.auth.AuthDtos.MeResponse;
 import com.laaccion.security.AppUserPrincipal;
-import com.laaccion.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -29,11 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
-    private final UserService userService;
 
-    public AuthController(AuthService authService, UserService userService) {
+    public AuthController(AuthService authService) {
         this.authService = authService;
-        this.userService = userService;
     }
 
     /**
@@ -62,7 +59,9 @@ public class AuthController {
     @PostMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@Valid @RequestBody ChangePasswordRequest request,
-            @AuthenticationPrincipal AppUserPrincipal me) {
-        userService.changeOwnPassword(me.getId(), request.currentPassword(), request.newPassword());
+            @AuthenticationPrincipal AppUserPrincipal me, HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        authService.changePassword(me.getId(), request.currentPassword(), request.newPassword(), httpRequest,
+                httpResponse);
     }
 }

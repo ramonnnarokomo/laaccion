@@ -104,7 +104,7 @@ y sin exponer el back a internet. El front ya gestiona todo esto (`frontend/src/
 | `APP_IP_HASH_SECRET` * | Secreto aleatorio (≥ 32 caracteres) para el control de voto duplicado |
 | `TURNSTILE_SECRET_KEY` * | Clave secreta de Cloudflare Turnstile |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_BASE_URL` | Almacenamiento de imágenes (obligatorias salvo `S3_ENDPOINT`, que solo hace falta fuera de AWS) |
-| `APP_CLIENT_IP_HEADER` | `X-Client-IP`: la IP real del lector se la pasa el SSR del front (que ya resuelve Cloudflare si va delante) |
+| `APP_CLIENT_IP_HEADER` | Cabecera con la IP real del lector. No hace falta ponerla: por defecto es `X-Client-IP`, la que escribe el SSR del front |
 | `APP_COOKIE_DOMAIN` | Solo si front y API van en subdominios distintos |
 | `APP_BOOTSTRAP_ADMIN_EMAIL`, `APP_BOOTSTRAP_ADMIN_PASSWORD` | Primer administrador; quitarlas después |
 
@@ -130,7 +130,5 @@ servicio del front, que habla con el back por la red privada.
 
 ## Pendiente en el backend
 
-- Quitar los metadatos EXIF (GPS incluido) de las fotos subidas.
-- 2FA para administradores.
 - Sesiones persistentes (Spring Session JDBC) si molestan los cierres de sesión al desplegar.
 - Lint en CI (Checkstyle o Spotless) y escaneo de dependencias (OWASP Dependency-Check).

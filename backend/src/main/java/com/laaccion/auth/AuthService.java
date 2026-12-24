@@ -81,6 +81,29 @@ public class AuthService {
         AppUserPrincipal principal = (AppUserPrincipal) authentication.getPrincipal();
         userService.registerSuccessfulLogin(principal.getId());
 
+        saveSession(authentication, httpRequest, httpResponse);
+
+        // Y token CSRF nuevo: el front debe releer la cookie XSRF-TOKEN tras el login.
+        csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(httpRequest), httpRequest, httpResponse);
+
+        return MeResponse.from(principal);
+    }
+
+    /**
+     * Cambia la contraseña propia. Las demás sesiones de esa persona, abiertas con la contraseña antigua,
+     * dejan de valer (ver {@code ActiveUserFilter}); la que hace el cambio se renueva para que siga dentro.
+     */
+    public void changePassword(Long userId, String currentPassword, String newPassword,
+            HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        userService.changeOwnPassword(userId, currentPassword, newPassword);
+        AppUserPrincipal principal = userService.principalOf(userId);
+        principal.eraseCredentials();
+        saveSession(UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()),
+                httpRequest, httpResponse);
+    }
+
+    private void saveSession(Authentication authentication, HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
@@ -92,10 +115,5 @@ public class AuthService {
             httpRequest.getSession(true);
         }
         securityContextRepository.saveContext(context, httpRequest, httpResponse);
-
-        // Y token CSRF nuevo: el front debe releer la cookie XSRF-TOKEN tras el login.
-        csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(httpRequest), httpRequest, httpResponse);
-
-        return MeResponse.from(principal);
     }
 }

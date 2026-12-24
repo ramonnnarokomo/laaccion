@@ -69,7 +69,7 @@ class AutoPublishFlowTest extends IntegrationTestBase {
 
         mvc.perform(get("/api/v1/articles/quien-se-sienta"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.byline").value("LA ACCIÓN"));
+                .andExpect(jsonPath("$.author").value("LA ACCIÓN"));
 
         // Segunda vuelta: ya está publicado, no se duplica ni se vuelve a leer.
         assertThat(service.runOnce()).isZero();

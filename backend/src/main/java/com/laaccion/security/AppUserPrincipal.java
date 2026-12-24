@@ -2,8 +2,12 @@ package com.laaccion.security;
 
 import com.laaccion.user.Role;
 import com.laaccion.user.User;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HexFormat;
 import java.util.List;
 import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,6 +25,8 @@ public final class AppUserPrincipal implements UserDetails, CredentialsContainer
     private final Role role;
     private final boolean enabled;
     private final Instant lockedUntil;
+    /** Huella de la contraseña con la que se entró (ni la contraseña ni su hash). */
+    private final String passwordStamp;
     private String passwordHash;
 
     private AppUserPrincipal(Long id, String email, String displayName, Role role, boolean enabled,
@@ -31,6 +37,7 @@ public final class AppUserPrincipal implements UserDetails, CredentialsContainer
         this.role = role;
         this.enabled = enabled;
         this.lockedUntil = lockedUntil;
+        this.passwordStamp = stamp(passwordHash);
         this.passwordHash = passwordHash;
     }
 
@@ -53,6 +60,21 @@ public final class AppUserPrincipal implements UserDetails, CredentialsContainer
 
     public boolean isAdmin() {
         return role == Role.ADMIN;
+    }
+
+    /** {@code false} si la contraseña ha cambiado desde que se abrió esta sesión. */
+    public boolean hasCurrentPasswordOf(User user) {
+        return passwordStamp.equals(stamp(user.getPasswordHash()));
+    }
+
+    private static String stamp(String passwordHash) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(String.valueOf(passwordHash).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("Java siempre trae SHA-256", ex);
+        }
     }
 
     @Override

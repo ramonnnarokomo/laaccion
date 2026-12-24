@@ -10,6 +10,7 @@ import com.laaccion.security.AppUserPrincipal;
 import com.laaccion.user.UserDtos.CreateUserRequest;
 import com.laaccion.user.UserDtos.UpdateUserRequest;
 import com.laaccion.user.UserDtos.UserResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -21,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
+
+    /** BCrypt no admite más: los acentos y la eñe ocupan 2 bytes, así que caben menos de 72 caracteres. */
+    private static final int MAX_PASSWORD_BYTES = 72;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -55,7 +59,7 @@ public class UserService {
         User user = new User();
         user.setEmail(email);
         user.setDisplayName(request.displayName().trim());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setPasswordHash(encode(request.password()));
         user.setRole(request.role());
         user.setEnabled(true);
         userRepository.save(user);
@@ -82,7 +86,7 @@ public class UserService {
     @Transactional
     public void resetPassword(Long id, String newPassword) {
         User user = find(id);
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordHash(encode(newPassword));
         user.setFailedLoginAttempts(0);
         user.setLockedUntil(null);
         auditService.record("USER_PASSWORD_RESET", "user", user.getId(), user.getEmail());
@@ -94,7 +98,7 @@ public class UserService {
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new BadRequestException("La contraseña actual no es correcta.");
         }
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordHash(encode(newPassword));
         auditService.record("USER_PASSWORD_CHANGED", "user", user.getId(), user.getEmail());
     }
 
@@ -123,6 +127,19 @@ public class UserService {
             user.setLastLoginAt(clock.instant());
             auditService.record(user.getId(), user.getEmail(), "LOGIN", "user", user.getId(), null);
         });
+    }
+
+    /** Los datos que lleva la sesión de ese usuario, recién leídos de la base de datos. */
+    @Transactional(readOnly = true)
+    public AppUserPrincipal principalOf(Long userId) {
+        return AppUserPrincipal.from(find(userId));
+    }
+
+    private String encode(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new BadRequestException("La contraseña es demasiado larga. Acórtala un poco.");
+        }
+        return passwordEncoder.encode(password);
     }
 
     private User find(Long id) {

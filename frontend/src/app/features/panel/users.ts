@@ -127,7 +127,7 @@ export class Users {
       return;
     }
     this.admin.resetPassword(u.id, pass).subscribe({
-      next: () => alert('Contraseña cambiada. Comunícasela por un canal seguro.'),
+      next: () => alert('Contraseña cambiada y sesiones cerradas. Comunícasela por un canal seguro.'),
       error: (e: unknown) => this.listError.set(errorMessage(e)),
     });
   }

@@ -49,7 +49,9 @@ class HtmlSanitizerTest {
         String html = sanitizer.sanitize("<p><img src=\"/media/2026/11/foto.webp\" alt=\"propia\"></p>"
                 + "<p><img src=\"https://www.laaccion.test/media/otra.webp\" alt=\"absoluta\"></p>"
                 + "<p><img src=\"https://rastreador.example/pixel.gif\" alt=\"externa\"></p>"
-                + "<p><img src=\"//rastreador.example/pixel.gif\" alt=\"sin-esquema\"></p>");
+                + "<p><img src=\"//rastreador.example/pixel.gif\" alt=\"sin-esquema\"></p>"
+                + "<p><img src=\"/\\rastreador.example/pixel.gif\" alt=\"barra-invertida\"></p>"
+                + "<p><img src=\"/\t/rastreador.example/pixel.gif\" alt=\"tabulador\"></p>");
 
         assertThat(html).contains("/media/2026/11/foto.webp").contains("https://www.laaccion.test/media/otra.webp");
         assertThat(html).doesNotContain("rastreador.example");

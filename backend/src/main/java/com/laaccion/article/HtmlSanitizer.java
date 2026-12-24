@@ -84,6 +84,11 @@ public class HtmlSanitizer {
     /** Ruta relativa del propio sitio (/media/...) o URL absoluta del dominio público, con o sin www. */
     private boolean isOwnImage(String src) {
         String value = src == null ? "" : src.trim();
+        // El navegador lee la barra invertida como «/» y se salta tabuladores y saltos de línea, así que una
+        // ruta que empieza por «/» y sigue con una de esas lleva a otra web.
+        if (value.chars().anyMatch(c -> c <= ' ' || c == '\\')) {
+            return false;
+        }
         if (value.startsWith("/") && !value.startsWith("//")) {
             return true;
         }

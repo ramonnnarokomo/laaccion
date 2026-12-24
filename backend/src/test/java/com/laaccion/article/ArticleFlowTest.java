@@ -68,6 +68,8 @@ class ArticleFlowTest extends IntegrationTestBase {
 
         mvc.perform(get("/api/v1/articles/" + slug)).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/articles")).andExpect(jsonPath("$.totalElements").value(0));
+        // Tampoco sus etiquetas, que adelantarían de qué va.
+        mvc.perform(get("/api/v1/tags")).andExpect(jsonPath("$.totalElements").value(0));
 
         mvc.perform(put("/api/v1/admin/articles/" + id)
                         .with(loggedAs(editor)).with(csrf())
@@ -87,6 +89,7 @@ class ArticleFlowTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.tags.length()").value(2))
                 .andExpect(jsonPath("$.author").value("Usuario EDITOR"));
 
+        mvc.perform(get("/api/v1/tags")).andExpect(jsonPath("$.totalElements").value(2));
         mvc.perform(get("/api/v1/articles").param("tag", "democracia-formal"))
                 .andExpect(jsonPath("$.totalElements").value(1));
         mvc.perform(get("/api/v1/articles").param("category", "no-existe"))

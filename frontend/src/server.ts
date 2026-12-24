@@ -1,9 +1,9 @@
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
 import express, { type NextFunction, type Request as ExpressRequest, type Response as ExpressResponse } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { allScriptHashes, allowedScriptHashes, bodyLimit, clientIp, clientIpHeader, inlineScripts } from './server/security';
 
 /**
  * Servidor de LA ACCIÓN (Railway):
@@ -18,9 +18,10 @@ import { join } from 'node:path';
  *  SITE_URL          URL pública canónica: https://www.laaccion.com (IONOS no permite apuntar el dominio
  *                    sin www a Railway; laaccion.com redirige a www desde el panel de IONOS)
  *  NG_ALLOWED_HOSTS  hosts admitidos, separados por comas (además de los de angular.json)
- *  TRUST_PROXY_HOPS  nº de proxies delante (Railway: 1). Necesario para la IP real del lector.
+ *  TRUST_PROXY_HOPS  nº de proxies delante (Railway: 1). Sirve para saber si la petición llegó por https.
  *  TURNSTILE_SITE_KEY site key pública de Cloudflare Turnstile (la secreta va en el back)
- *  CLIENT_IP_HEADER  solo si Cloudflare va delante: cf-connecting-ip (si no, se usa req.ip)
+ *  CLIENT_IP_HEADER  cabecera con la IP real del lector. En Railway no hay que ponerla: se usa X-Real-IP.
+ *                    Solo si TODO el tráfico entra por Cloudflare: cf-connecting-ip
  */
 
 const env = process.env;
@@ -28,7 +29,7 @@ const API_URL = (env['API_URL'] || 'http://localhost:8080').replace(/\/+$/, '');
 const SITE_URL = (env['SITE_URL'] || 'https://www.laaccion.com').replace(/\/+$/, '');
 const TRUST_PROXY_HOPS = Number.parseInt(env['TRUST_PROXY_HOPS'] ?? '1', 10);
 const IS_PROD = env['NODE_ENV'] === 'production';
-const CLIENT_IP_HEADER = (env['CLIENT_IP_HEADER'] ?? '').trim().toLowerCase();
+const CLIENT_IP_HEADER = clientIpHeader(env);
 const SITE_HOST = new URL(SITE_URL).host;
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -76,8 +77,8 @@ function cacheableForTransfer(res: Response): Response {
 
 const app = express();
 app.disable('x-powered-by');
-// Railway pone un proxy delante: sin esto req.ip sería la IP del proxy y todos los votos "vendrían"
-// de la misma persona. Se confía en un número fijo de saltos, nunca en cualquier X-Forwarded-For.
+// Railway pone un proxy delante: sin esto, req.protocol diría http aunque el lector venga por https.
+// La IP del lector no sale de aquí en producción, sino de X-Real-IP (ver clientIpHeader).
 app.set('trust proxy', Number.isFinite(TRUST_PROXY_HOPS) ? TRUST_PROXY_HOPS : 1);
 
 const allowedHosts = (env['NG_ALLOWED_HOSTS'] ?? '')
@@ -106,21 +107,31 @@ const FRAME_HOSTS = [
 ];
 
 /**
- * CSP de las páginas. Los <script> en línea que mete Angular (replay de eventos) se permiten por su
- * hash SHA-256, calculado sobre el HTML de cada respuesta: así no hace falta 'unsafe-inline' en scripts.
- * (security.autoCsp de Angular no se puede usar con SSR.)
+ * Scripts en línea que trae el propio build (el «contrato» de eventos de Angular). Se sacan de las
+ * páginas prerenderizadas, que se generan al compilar y no llevan nada que haya escrito un usuario.
  */
-export function pageCsp(html: string): string {
-  const hashes = new Set<string>();
-  const inline = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-  for (let m = inline.exec(html); m; m = inline.exec(html)) {
-    const attrs = m[1];
-    if (/\bsrc\s*=/i.test(attrs) || /\btype\s*=\s*["']?application\/(?:ld\+)?json/i.test(attrs)) continue;
-    hashes.add(`'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
+const trustedScripts = new Set<string>();
+if (existsSync(browserDistFolder)) {
+  for (const dir of readdirSync(browserDistFolder, { withFileTypes: true })) {
+    const page = join(browserDistFolder, dir.name, 'index.html');
+    if (dir.isDirectory() && existsSync(page)) inlineScripts(readFileSync(page, 'utf8')).forEach((s) => trustedScripts.add(s));
   }
+}
+
+/** CSP de las páginas pintadas en el servidor: solo se permiten los scripts en línea de Angular. */
+function ssrPageCsp(html: string): string {
+  // En desarrollo no hay páginas prerenderizadas (y no se expone a nadie): se permiten los que haya.
+  return pageCsp(IS_PROD && trustedScripts.size ? allowedScriptHashes(html, trustedScripts) : allScriptHashes(html));
+}
+
+/**
+ * CSP de las páginas. Los <script> en línea se permiten uno a uno, por su huella SHA-256: así no hace
+ * falta 'unsafe-inline' en scripts. (security.autoCsp de Angular no se puede usar con SSR.)
+ */
+function pageCsp(scriptHashes: string[]): string {
   return [
     "default-src 'self'",
-    `script-src 'self' ${[...hashes].join(' ')} https://challenges.cloudflare.com`.replace(/\s+/g, ' '),
+    `script-src 'self' ${scriptHashes.join(' ')} https://challenges.cloudflare.com`.replace(/\s+/g, ' '),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
@@ -173,6 +184,32 @@ app.use((req, res, next) => {
 
 // ------------------------------------------------------------------ Proxy hacia el backend
 
+function tooLarge(res: ExpressResponse): void {
+  if (res.headersSent) return;
+  res.setHeader('Connection', 'close');
+  res.status(413).type('application/problem+json').send(
+    JSON.stringify({ title: 'Content Too Large', status: 413, detail: 'Lo que envías ocupa demasiado.' }),
+  );
+}
+
+/**
+ * Prepara cada petición antes de pasarla al backend. Las cabeceras de confianza se escriben aquí, en la
+ * petición que entra, y no en los eventos de la librería del proxy: así valen siempre, mande lo que mande
+ * el cliente.
+ */
+app.use(['/api', '/media'], (req, res, next) => {
+  if (Number(req.get('content-length') ?? 0) > bodyLimit(req.originalUrl)) return tooLarge(res);
+  // IP real del lector, para el límite de peticiones y el voto único. (Back: APP_CLIENT_IP_HEADER=X-Client-IP)
+  const ip = clientIp(CLIENT_IP_HEADER ? req.get(CLIENT_IP_HEADER) : undefined, req.ip);
+  const protocol = req.protocol;
+  const host = req.get('host') ?? '';
+  for (const name of ['expect', 'forwarded', 'x-forwarded-for', 'x-forwarded-port', 'x-real-ip']) delete req.headers[name];
+  req.headers['x-client-ip'] = ip;
+  req.headers['x-forwarded-proto'] = protocol;
+  req.headers['x-forwarded-host'] = host;
+  next();
+});
+
 const makeProxy = (timeoutMs: number) => createProxyMiddleware<ExpressRequest, ExpressResponse>({
   target: API_URL,
   changeOrigin: true,
@@ -182,15 +219,17 @@ const makeProxy = (timeoutMs: number) => createProxyMiddleware<ExpressRequest, E
   // Express quita el prefijo montado (/api) de req.url: se vuelve a poner.
   pathRewrite: (_path, req) => req.originalUrl,
   on: {
-    proxyReq: (proxyReq, req) => {
-      // IP real del lector para el límite de peticiones y el voto único. Se sobrescribe siempre:
-      // el valor que mande el cliente nunca llega al back. (Back: APP_CLIENT_IP_HEADER=X-Client-IP)
-      proxyReq.removeHeader('x-client-ip');
-      proxyReq.removeHeader('x-forwarded-for');
-      const forwarded = CLIENT_IP_HEADER ? req.get(CLIENT_IP_HEADER) : undefined;
-      proxyReq.setHeader('X-Client-IP', (forwarded ?? req.ip ?? '').split(',')[0].trim());
-      proxyReq.setHeader('X-Forwarded-Proto', req.protocol);
-      proxyReq.setHeader('X-Forwarded-Host', req.get('host') ?? '');
+    proxyReq: (proxyReq, req, res) => {
+      // Quien no declara cuánto va a enviar (envío por trozos) también tiene tope: se corta al pasarse.
+      const limit = bodyLimit(req.originalUrl);
+      let received = 0;
+      req.on('data', (chunk: Buffer) => {
+        received += chunk.length;
+        if (received > limit) {
+          tooLarge(res);
+          proxyReq.destroy();
+        }
+      });
     },
     proxyRes: (proxyRes, req) => {
       // El JSON de la API se puede rastrear (ver robots.txt) pero no indexar. Las imágenes de /media sí.
@@ -548,7 +587,7 @@ const staticCsp = new Map<string, string>();
 function staticPageCsp(filePath: string): string {
   let csp = staticCsp.get(filePath);
   if (!csp) {
-    csp = pageCsp(readFileSync(filePath, 'utf8'));
+    csp = pageCsp(allScriptHashes(readFileSync(filePath, 'utf8')));
     staticCsp.set(filePath, csp);
   }
   return csp;
@@ -594,7 +633,7 @@ app.use((req, res, next) => {
         return writeResponseToNodeResponse(new Response(response.body, { status: response.status, headers }), res);
       }
       const html = await response.text();
-      headers.set('Content-Security-Policy', pageCsp(html));
+      headers.set('Content-Security-Policy', ssrPageCsp(html));
       headers.delete('content-length');
       return writeResponseToNodeResponse(new Response(html, { status: response.status, headers }), res);
     })

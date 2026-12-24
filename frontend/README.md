@@ -67,11 +67,10 @@ público: solo se habla con él por la red privada.
 | `NG_ALLOWED_HOSTS` | Dominios extra que no estén ya en `angular.json` (separados por comas) |
 | `TRUST_PROXY_HOPS` | `1` (el proxy de Railway). `2` si además pones Cloudflare delante |
 | `TURNSTILE_SITE_KEY` | Site key **pública** de Turnstile (la secreta va en el back) |
-| `CLIENT_IP_HEADER` | Solo si TODO el tráfico entra por Cloudflare: `cf-connecting-ip` (si se puede llegar sin pasar por Cloudflare, esa cabecera se puede falsificar) |
+| `CLIENT_IP_HEADER` | No ponerla. En Railway la IP del lector sale de `X-Real-IP`, que escribe su propio borde. Solo si TODO el tráfico entrara por Cloudflare: `cf-connecting-ip` (si se puede llegar sin pasar por Cloudflare, esa cabecera se puede falsificar) |
 
-En el **backend** hay que poner `APP_CLIENT_IP_HEADER=X-Client-IP` (el SSR le pasa la IP real del
-lector; si no, todos los votos parecerían venir de la misma IP) y `APP_CORS_ALLOWED_ORIGINS` con
-`https://laaccion.com`.
+El SSR le pasa al **backend** la IP real del lector en `X-Client-IP` (es la que usa por defecto). En el back hay que poner
+`APP_CORS_ALLOWED_ORIGINS` con `https://laaccion.com`.
 
 ## Antes de publicar
 

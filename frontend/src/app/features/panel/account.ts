@@ -21,7 +21,7 @@ import { errorMessage } from '../../core/util/load-state';
         <p class="form-error" role="alert">{{ error() }}</p>
       }
       @if (done()) {
-        <p class="form-ok" role="status">Contraseña cambiada.</p>
+        <p class="form-ok" role="status">Contraseña cambiada. Se ha cerrado tu sesión en los demás dispositivos.</p>
       }
       <button class="btn btn--primary" type="submit" [disabled]="sending()">Cambiar contraseña</button>
     </form>

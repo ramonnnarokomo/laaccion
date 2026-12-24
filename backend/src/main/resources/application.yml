@@ -57,8 +57,9 @@ app:
     secure-cookies: true
     # Opcional: dominio de la cookie XSRF-TOKEN si front y API van en subdominios distintos (p. ej. laaccion.com).
     cookie-domain: ${APP_COOKIE_DOMAIN:}
-    # Cabecera de la que sacar la IP real del cliente (CF-Connecting-IP con Cloudflare delante). Vacío = IP de la conexión.
-    client-ip-header: ${APP_CLIENT_IP_HEADER:}
+    # Cabecera con la IP real del lector: la escribe el servidor web (frontend/src/server.ts), que es el único que
+    # llega hasta aquí. Por eso el back nunca debe tener dominio público: cualquiera podría inventarse esa cabecera.
+    client-ip-header: ${APP_CLIENT_IP_HEADER:X-Client-IP}
     # Secreto para el hash de IP del control de voto duplicado. Mínimo 32 caracteres.
     ip-hash-secret: ${APP_IP_HASH_SECRET}
     content-security-policy: "default-src 'none'; frame-ancestors 'none'"

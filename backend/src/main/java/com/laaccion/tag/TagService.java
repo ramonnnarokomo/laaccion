@@ -1,7 +1,9 @@
 package com.laaccion.tag;
 
+import com.laaccion.article.ArticleStatus;
 import com.laaccion.common.PageResponse;
 import com.laaccion.common.SlugGenerator;
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,14 +17,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class TagService {
 
     private final TagRepository tagRepository;
+    private final Clock clock;
 
-    public TagService(TagRepository tagRepository) {
+    public TagService(TagRepository tagRepository, Clock clock) {
         this.tagRepository = tagRepository;
+        this.clock = clock;
     }
 
+    /** Parte pública: solo las etiquetas que ya se ven en algún artículo. */
     @Transactional(readOnly = true)
     public PageResponse<TagResponse> list(Pageable pageable) {
-        return PageResponse.of(tagRepository.findAll(pageable), TagResponse::from);
+        return PageResponse.of(tagRepository.findVisible(ArticleStatus.PUBLISHED, clock.instant(), pageable),
+                TagResponse::from);
     }
 
     /** Devuelve las etiquetas con esos nombres, creando las que aún no existan. */

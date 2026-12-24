@@ -101,6 +101,55 @@ class AuthFlowTest extends IntegrationTestBase {
         mvc.perform(get("/api/v1/admin/articles").with(loggedAs(editor))).andExpect(status().isUnauthorized());
     }
 
+    private MockHttpSession openSession(String email) throws Exception {
+        MvcResult result = mvc.perform(login(email, PASSWORD)).andExpect(status().isOk()).andReturn();
+        return (MockHttpSession) result.getRequest().getSession(false);
+    }
+
+    private MockHttpServletRequestBuilder changePassword(MockHttpSession session, String newPassword) {
+        return post("/api/v1/auth/password")
+                .session(session)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"" + newPassword + "\"}");
+    }
+
+    @Test
+    void alCambiarLaContrasenaSeCierranLasDemasSesionesYLaPropiaSigue() throws Exception {
+        createUser("editor@laaccion.test", Role.EDITOR);
+        MockHttpSession robada = openSession("editor@laaccion.test");
+        MockHttpSession propia = openSession("editor@laaccion.test");
+
+        mvc.perform(changePassword(propia, "otra-contrasena-larga-456")).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/v1/auth/me").session(propia)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/auth/me").session(robada)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void siUnAdministradorPoneUnaContrasenaNuevaSeCierranLasSesionesDeEsaPersona() throws Exception {
+        User editor = createUser("editor@laaccion.test", Role.EDITOR);
+        User admin = createUser("admin@laaccion.test", Role.ADMIN);
+        MockHttpSession abierta = openSession("editor@laaccion.test");
+
+        mvc.perform(post("/api/v1/admin/users/" + editor.getId() + "/password")
+                        .with(loggedAs(admin)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"newPassword\":\"otra-contrasena-larga-456\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        mvc.perform(get("/api/v1/auth/me").session(abierta)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void unaContrasenaQueNoCabeEnBcryptSeRechazaSinErrorInterno() throws Exception {
+        createUser("editor@laaccion.test", Role.EDITOR);
+        MockHttpSession session = openSession("editor@laaccion.test");
+
+        // 40 eñes son 40 caracteres, pero 80 bytes: BCrypt admite 72.
+        mvc.perform(changePassword(session, "ñ".repeat(40))).andExpect(status().isBadRequest());
+    }
+
     @Test
     void unEditorNoPuedeGestionarUsuariosNiVerLaAuditoria() throws Exception {
         User editor = createUser("editor@laaccion.test", Role.EDITOR);
