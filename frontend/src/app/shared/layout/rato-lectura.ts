@@ -70,7 +70,9 @@ const RATOS: readonly Rato[] = [
     }
     strong {
       display: block;
-      font: var(--peso-titular) calc(21px * var(--escala, 1)) / 1.15 var(--titulares);
+      font: var(--peso-titular) calc(21px * var(--escala, 1)) / 1.1 var(--titulares);
+      letter-spacing: calc(var(--letras-titular) + (1 - var(--escala, 1)) * 0.09em);
+      word-spacing: var(--palabras-titular);
       text-wrap: balance;
     }
     span,

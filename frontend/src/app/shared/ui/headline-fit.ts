@@ -1,27 +1,27 @@
 /**
- * Anchos de carácter (en em) de Ibarra Real Nova en el grosor de los titulares (--peso-titular, 840). Sirven para estimar
+ * Anchos de carácter (en em) de Ibarra Real Nova en el grosor de los titulares (--peso-titular, 1000). Sirven para estimar
  * cuánto ocupa la palabra más larga de un titular y bajar el tamaño de letra lo justo para que
  * quepa en su columna, ya en el HTML del servidor (sin saltos al cargar).
  */
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const UPPER_EM = [
-  0.772, 0.724, 0.741, 0.776, 0.663, 0.648, 0.791, 0.895, 0.405, 0.457, 0.755, 0.7, 1.007, 0.819, 0.793, 0.652, 0.797,
-  0.8, 0.591, 0.709, 0.752, 0.789, 1.148, 0.803, 0.765, 0.665,
+  0.775, 0.735, 0.743, 0.765, 0.655, 0.65, 0.785, 0.916, 0.4, 0.473, 0.739, 0.698, 1.023, 0.806, 0.788, 0.646, 0.794,
+  0.81, 0.599, 0.714, 0.738, 0.8, 1.155, 0.809, 0.786, 0.663,
 ];
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
 const LOWER_EM = [
-  0.494, 0.564, 0.457, 0.57, 0.462, 0.373, 0.546, 0.587, 0.289, 0.273, 0.606, 0.284, 0.848, 0.588, 0.497, 0.566,
-  0.566, 0.47, 0.433, 0.372, 0.598, 0.546, 0.781, 0.522, 0.548, 0.434,
+  0.504, 0.572, 0.46, 0.576, 0.467, 0.392, 0.565, 0.606, 0.299, 0.278, 0.636, 0.289, 0.869, 0.607, 0.494, 0.575,
+  0.574, 0.515, 0.459, 0.388, 0.624, 0.573, 0.806, 0.535, 0.58, 0.445,
 ];
 const OTHER_EM: Record<string, number> = {
-  '“': 0.532, '”': 0.532, '"': 0.526, "'": 0.294, '‘': 0.294, '’': 0.294, '«': 0.389, '»': 0.389, '?': 0.392, '¿': 0.392,
-  '!': 0.265, '¡': 0.265, '.': 0.294, ',': 0.294, ':': 0.294, ';': 0.294, '-': 0.294, '–': 0.589, '—': 1.177,
-  '(': 0.298, ')': 0.298, '%': 0.691, '/': 0.445,
+  '“': 0.561, '”': 0.561, '"': 0.566, "'": 0.305, '‘': 0.305, '’': 0.305, '«': 0.397, '»': 0.397, '?': 0.394, '¿': 0.394,
+  '!': 0.284, '¡': 0.284, '.': 0.305, ',': 0.305, ':': 0.305, ';': 0.305, '-': 0.305, '–': 0.61, '—': 1.22,
+  '(': 0.297, ')': 0.297, '%': 0.714, '/': 0.444,
 };
 /** Un poco de margen, por si el navegador tiene que tirar de la letra de respaldo. */
 const SAFETY = 1.05;
-/** Los titulares llevan letter-spacing negativo (-0.01em o algo más). */
-const LETTER_SPACING = 0.01;
+/** Los titulares llevan las letras juntas (--letras-titular); las mayúsculas, menos: se cuenta lo mínimo. */
+const LETTER_SPACING = 0.007;
 
 function charEm(ch: string): number {
   const base = ch.normalize('NFD').replace(/[̀-ͯ]/g, '') || ch;
@@ -29,7 +29,7 @@ function charEm(ch: string): number {
   if (upper >= 0) return UPPER_EM[upper];
   const lower = LOWER.indexOf(base);
   if (lower >= 0) return LOWER_EM[lower];
-  if (/[0-9]/.test(base)) return 0.6;
+  if (/[0-9]/.test(base)) return 0.63;
   return OTHER_EM[ch] ?? 0.6;
 }
 

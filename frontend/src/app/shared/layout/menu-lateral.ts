@@ -105,6 +105,7 @@ interface Seccion {
       strong {
         flex: none;
         font: var(--peso-titular) 23px/1.1 var(--titulares);
+        letter-spacing: var(--letras-titular);
       }
       span {
         font: 14px/1.3 var(--sans);

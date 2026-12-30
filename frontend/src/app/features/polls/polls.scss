@@ -5,9 +5,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 38px 40px;
+  /* La primera fila va sin raya: ya la separa la del título de la página. */
+  margin-top: -17px;
+  clip-path: inset(17px -12px -12px);
 }
 .poll-card {
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
   padding-top: 16px;
   h2 {
     font-size: 30px;

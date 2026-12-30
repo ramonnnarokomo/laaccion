@@ -31,7 +31,7 @@ import { headlineScale, longestWordEm } from './headline-fit';
     h2,
     h3 {
       font-size: min(calc(26px * var(--escala, 1)), calc(100cqi / var(--word-em, 1)));
-      line-height: 1.1;
+      line-height: 1.05;
       margin: 0 0 9px;
       a:hover {
         color: var(--burgundy);

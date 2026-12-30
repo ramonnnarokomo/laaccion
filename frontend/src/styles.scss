@@ -5,9 +5,9 @@
    servidor, sin pedírselas a Google. El cuerpo de los artículos sigue en Georgia, que ya está en los aparatos. */
 @font-face {
   font-family: 'Ibarra Real Nova';
-  /* ?v=2: la versión con más grosores (ver LICENCIAS.txt); así nadie se queda con la antigua guardada. */
-  src: url('/fuentes/ibarra-real-nova.woff2?v=2') format('woff2');
-  font-weight: 400 900;
+  /* ?v=3: la versión con más grosores (ver LICENCIAS.txt); así nadie se queda con una anterior guardada. */
+  src: url('/fuentes/ibarra-real-nova.woff2?v=3') format('woff2');
+  font-weight: 400 1000;
   font-display: swap;
 }
 @font-face {
@@ -20,7 +20,7 @@
 @font-face {
   font-family: 'Ibarra de respaldo';
   src: local('Georgia Bold'), local('Georgia-Bold'), local('Georgia');
-  size-adjust: 88.5%;
+  size-adjust: 90.9%;
 }
 
 :root {
@@ -33,7 +33,11 @@
   --line: #d6d1c6;
   --titulares: 'Ibarra Real Nova', 'Ibarra de respaldo', Georgia, serif;
   --alto-fija: 56px; /* el mismo número que ALTO_FIJA en public-layout.ts */
-  --peso-titular: 840; /* algo más que la negrita normal, como en los demás periódicos */
+  /* Titulares y títulos de sección: negrita muy negra y compacta, con las letras y las palabras juntas. */
+  --peso-titular: 1000;
+  --letras-titular: -0.024em;
+  --palabras-titular: -0.045em;
+  --filete: #c2c0bb; /* la raya gris de la barra fija */
   --serif: Georgia, 'Times New Roman', serif;
   --sans: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
   --shell: 1280px;
@@ -69,7 +73,9 @@ h2,
 h3 {
   font-family: var(--titulares);
   font-weight: var(--peso-titular);
-  letter-spacing: -0.01em;
+  /* Un titular escrito entero en mayúsculas (--escala: 0.82) necesita las letras algo más sueltas. */
+  letter-spacing: calc(var(--letras-titular) + (1 - var(--escala, 1)) * 0.09em);
+  word-spacing: var(--palabras-titular);
   text-wrap: balance;
 }
 p,
@@ -282,7 +288,7 @@ textarea {
   z-index: 50;
   height: var(--alto-fija);
   background: var(--paper);
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 3px solid var(--filete);
   transition: translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
   @starting-style {
     translate: 0 -100%;
@@ -420,9 +426,10 @@ main {
   white-space: nowrap;
 }
 .titulo-bloque {
-  font-size: 30px;
-  line-height: 1.1;
-  margin: 0 0 18px;
+  font-size: 32px;
+  line-height: 1.05;
+  margin: 0 0 24px;
+  padding-bottom: 14px;
 }
 /* Tablas dentro de los artículos: en móvil se desplazan en horizontal sin ensanchar la página. */
 .prose table {
@@ -483,9 +490,23 @@ main {
   }
 }
 
+/* Título de sección: debajo, una raya fina a todo lo ancho que arranca con un tramo grueso. */
+.page-head,
+.titulo-bloque {
+  position: relative;
+  border-bottom: 1px solid var(--ink);
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: min(236px, 45%);
+    height: 5px;
+    background: var(--ink);
+  }
+}
 .page-head {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 24px;
+  padding-bottom: 20px;
   margin-bottom: 30px;
   h1 {
     font-size: clamp(34px, 4.2vw, 50px);

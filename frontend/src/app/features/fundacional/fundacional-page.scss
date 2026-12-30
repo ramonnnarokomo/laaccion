@@ -1,6 +1,8 @@
-/* Esta página conserva su negrita de siempre. */
+/* Esta página conserva su negrita y su espaciado de siempre. */
 :host {
   --peso-titular: 700;
+  --letras-titular: -0.01em;
+  --palabras-titular: 0em;
 }
 .fundacional {
   max-width: 680px;
