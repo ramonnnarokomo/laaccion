@@ -10,13 +10,13 @@ import { RouterLink } from '@angular/router';
     @if (totalPages() > 1) {
       <nav class="pager" aria-label="Paginación">
         @if (page() > 0) {
-          <a class="read-link" [routerLink]="[]" [queryParams]="{ pagina: page() > 1 ? page() : null }" rel="prev">← Más recientes</a>
+          <a class="read-link" [routerLink]="[]" [queryParams]="{ pagina: page() > 1 ? page() : null }" rel="prev">Más recientes</a>
         } @else {
           <span></span>
         }
         <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
         @if (hasNext()) {
-          <a class="read-link" [routerLink]="[]" [queryParams]="{ pagina: page() + 2 }" rel="next">Anteriores →</a>
+          <a class="read-link" [routerLink]="[]" [queryParams]="{ pagina: page() + 2 }" rel="next">Anteriores</a>
         } @else {
           <span></span>
         }

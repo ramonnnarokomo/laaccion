@@ -15,8 +15,10 @@
 
 @if (poll(); as p) {
   <article class="poll">
-    <a class="eyebrow" routerLink="/encuestas">← Encuestas</a>
-    <span class="badge">{{ p.status === 'OPEN' ? 'Abierta' : 'Cerrada' }}</span>
+    <a class="read-link" routerLink="/encuestas">Todas las encuestas</a>
+    @if (p.status === 'CLOSED') {
+      <span class="badge">Cerrada</span>
+    }
     <h1>{{ p.question }}</h1>
     @if (p.description) {
       <p class="poll-description">{{ p.description }}</p>
@@ -47,7 +49,7 @@
           <legend class="visually-hidden">{{ p.question }}</legend>
           @for (o of p.options; track o.id) {
             <label class="option" [class.checked]="selected() === o.id">
-              <input type="radio" name="option" [value]="o.id" [checked]="selected() === o.id" (change)="selected.set(o.id)" />
+              <input type="radio" name="option" [value]="o.id" [checked]="selected() === o.id" (change)="marcada.set(o.id)" />
               <span>{{ o.label }}</span>
             </label>
           }

@@ -3,7 +3,10 @@ package com.laaccion.tag;
 import com.laaccion.article.ArticleStatus;
 import com.laaccion.common.PageResponse;
 import com.laaccion.common.SlugGenerator;
+import com.laaccion.common.error.NotFoundException;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TagService {
+
+    /** Cuánto cuenta como «ahora» para saber de qué se está escribiendo. */
+    private static final Duration TRENDING_WINDOW = Duration.ofDays(60);
 
     private final TagRepository tagRepository;
     private final Clock clock;
@@ -29,6 +35,23 @@ public class TagService {
     public PageResponse<TagResponse> list(Pageable pageable) {
         return PageResponse.of(tagRepository.findVisible(ArticleStatus.PUBLISHED, clock.instant(), pageable),
                 TagResponse::from);
+    }
+
+    /** Una etiqueta por su dirección: así la página de cada tema escribe su nombre con tildes. */
+    @Transactional(readOnly = true)
+    public TagResponse get(String slug) {
+        return tagRepository.findVisibleBySlug(slug, ArticleStatus.PUBLISHED, clock.instant())
+                .map(TagResponse::from)
+                .orElseThrow(() -> new NotFoundException("Etiqueta no encontrada."));
+    }
+
+    /** De qué escribe el periódico últimamente: lo enseña el menú de la web. */
+    @Transactional(readOnly = true)
+    public List<TagResponse> trending(Pageable pageable) {
+        Instant now = clock.instant();
+        return tagRepository.findTrending(ArticleStatus.PUBLISHED, now, now.minus(TRENDING_WINDOW), pageable).stream()
+                .map(TagResponse::from)
+                .toList();
     }
 
     /** Devuelve las etiquetas con esos nombres, creando las que aún no existan. */

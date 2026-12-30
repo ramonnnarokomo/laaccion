@@ -9,12 +9,12 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { toLoadState } from '../../core/util/load-state';
 import { longestWordEm } from '../../shared/ui/headline-fit';
+import { EncuestaAbierta } from '../../shared/ui/encuesta-abierta';
 import { StoryCard } from '../../shared/ui/story-card';
-import { SunArt } from '../../shared/ui/sun-art';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FechaPipe, TipografiaPipe, StoryCard, SunArt],
+  imports: [RouterLink, FechaPipe, TipografiaPipe, StoryCard, EncuestaAbierta],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './home.scss',
   templateUrl: './home.html',
@@ -33,7 +33,7 @@ export class Home {
     });
   }
 
-  protected readonly state = toSignal(toLoadState(this.content.articles({ size: 13 })), {
+  protected readonly state = toSignal(toLoadState(this.content.articles({ size: 14 })), {
     requireSync: true,
   });
 

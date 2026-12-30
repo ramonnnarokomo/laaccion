@@ -1,10 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, catchError, combineLatest, forkJoin, map, of, switchMap, tap, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ArticleSummary, Page, Tag } from '../../core/api/models';
+import { ArticleSummary, Page } from '../../core/api/models';
 import { ContentService } from '../../core/api/content.service';
 import { SITE_NAME, SeoService, absoluteUrl } from '../../core/seo/seo.service';
 import { ORG_ID, WEBSITE_ID, breadcrumbNode } from '../../core/seo/site-data';
@@ -42,8 +41,8 @@ function prettify(slug: string): string {
   styles: `
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 34px 28px;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: 38px 40px;
     }
   `,
   template: `
@@ -70,7 +69,6 @@ function prettify(slug: string): string {
       @if (s.status === 'ok') {
         @let l = s.data;
         <header class="page-head">
-          <div class="eyebrow">{{ l.kind === 'section' ? 'Sección' : 'Etiqueta' }}</div>
           <h1>{{ l.kind === 'tag' ? '#' : '' }}{{ l.name }}</h1>
           @if (l.description) {
             <p class="lead">{{ l.description }}</p>
@@ -79,7 +77,7 @@ function prettify(slug: string): string {
         @if (l.page.content.length) {
           <div class="grid">
             @for (a of l.page.content; track a.slug) {
-              <app-story-card [article]="a" [level]="2" />
+              <app-story-card [article]="a" [level]="2" [showSection]="l.kind === 'tag'" />
             }
           </div>
           <app-pager [page]="l.page.page" [totalPages]="l.page.totalPages" />
@@ -92,7 +90,6 @@ function prettify(slug: string): string {
 })
 export class ListingPage {
   private readonly route = inject(ActivatedRoute);
-  private readonly http = inject(HttpClient);
   private readonly content = inject(ContentService);
   private readonly seo = inject(SeoService);
   private readonly setStatus = injectHttpStatus();
@@ -119,15 +116,12 @@ export class ListingPage {
         }),
       );
     }
-    const tags$ = this.http
-      .get<Page<Tag>>('/api/v1/tags', { params: new HttpParams().set('size', 50) })
-      .pipe(catchError(() => of(null)));
-    return forkJoin([this.content.articles({ tag: slug, page, size: PAGE_SIZE }), tags$]).pipe(
-      switchMap(([p, tags]) => {
+    const tag$ = this.content.tag(slug).pipe(catchError(() => of(null)));
+    return forkJoin([this.content.articles({ tag: slug, page, size: PAGE_SIZE }), tag$]).pipe(
+      switchMap(([p, tag]) => {
         // Una etiqueta sin artículos publicados no tiene página propia.
         if (p.totalElements === 0) return notFound();
-        const name = tags?.content.find((t) => t.slug === slug)?.name ?? prettify(slug);
-        return of<Listing>({ kind: 'tag', slug, name, description: null, page: p });
+        return of<Listing>({ kind: 'tag', slug, name: tag?.name ?? prettify(slug), description: null, page: p });
       }),
     );
   }

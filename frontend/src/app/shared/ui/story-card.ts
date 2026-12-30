@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ArticleSummary } from '../../core/api/models';
 import { FechaPipe } from '../../core/util/fecha.pipe';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
+import { longestWordEm } from './headline-fit';
 
 /** Tarjeta de artículo de los listados (portada, secciones, etiquetas, relacionados). */
 @Component({
@@ -12,16 +13,14 @@ import { TipografiaPipe } from '../../core/util/tipografia.pipe';
   styles: `
     :host {
       display: block;
-    }
-    .story {
-      height: 100%;
+      container-type: inline-size;
     }
     .thumb {
       display: block;
       aspect-ratio: 3 / 2;
       overflow: hidden;
       margin-bottom: 14px;
-      background: rgba(165, 140, 97, 0.15);
+      background: var(--cream);
       img {
         width: 100%;
         height: 100%;
@@ -29,76 +28,52 @@ import { TipografiaPipe } from '../../core/util/tipografia.pipe';
         display: block;
       }
     }
-    .category {
-      display: inline-block;
-      padding: 4px 0;
-      color: var(--burgundy);
-      font: 700 13px var(--sans);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
     h2,
     h3 {
-      font-size: 27px;
-      line-height: 1.12;
-      margin: 4px 0 10px;
-      font-weight: 600;
+      font-size: min(28px, calc(100cqi / var(--word-em, 1)));
+      line-height: 1.08;
+      margin: 0 0 9px;
       a:hover {
         color: var(--burgundy);
       }
     }
-    p {
-      font-size: 15px;
-      line-height: 1.5;
-      color: #45443f;
-      margin: 0 0 14px;
+    .entradilla {
+      font-size: 17px;
+      line-height: 1.45;
+      margin: 0 0 11px;
+    }
+    .story-meta {
+      margin: 0;
     }
     /* Sin imagen en escritorio (p. ej. la fila bajo el destacado), pero sí en móvil. */
     .thumb.mobile-only {
       display: none;
     }
-    /* Móvil: titular a la izquierda y miniatura cuadrada a la derecha, como en las apps de prensa. */
+    /* Móvil: miniatura a la derecha y el texto la rodea, como en una columna de periódico. */
     @media (max-width: 620px) {
       .story.has-thumb {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 104px;
-        grid-template-areas:
-          'cat thumb'
-          'title thumb'
-          'dek dek'
-          'meta meta';
-        column-gap: 14px;
-        align-items: start;
+        display: flow-root;
       }
       .story.has-thumb .thumb {
         display: block;
-        grid-area: thumb;
+        float: right;
+        width: 112px;
         aspect-ratio: 1;
-        margin: 2px 0 12px;
+        margin: 4px 0 8px 16px;
       }
-      .story.has-thumb .category {
-        grid-area: cat;
-      }
+      /* El titular se queda en su columna aunque sea más alto que la miniatura. */
       .story.has-thumb :is(h2, h3) {
-        grid-area: title;
-      }
-      .story.has-thumb p {
-        grid-area: dek;
-      }
-      .story.has-thumb .story-meta {
-        grid-area: meta;
+        display: flow-root;
       }
       h2,
       h3 {
-        font-size: 22px;
-        line-height: 1.15;
-        margin: 2px 0 10px;
+        font-size: min(25px, calc((100cqi - 128px) / var(--word-em, 1)));
       }
     }
   `,
   template: `
     @let a = article();
-    <article class="story" [class.has-thumb]="!!a.imageUrl">
+    <article class="story" [class.has-thumb]="!!a.imageUrl" [style.--word-em]="wordEm(a.title)">
       @if (a.imageUrl) {
         <a
           class="thumb"
@@ -110,22 +85,29 @@ import { TipografiaPipe } from '../../core/util/tipografia.pipe';
           <img [src]="a.imageUrl" [attr.width]="a.imageWidth" [attr.height]="a.imageHeight" [attr.alt]="a.imageAlt || ''" loading="lazy" decoding="async" />
         </a>
       }
-      <a class="category" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a>
       @if (level() === 2) {
         <h2><a [routerLink]="['/articulo', a.slug]">{{ a.title | tipografia }}</a></h2>
       } @else {
         <h3><a [routerLink]="['/articulo', a.slug]">{{ a.title | tipografia }}</a></h3>
       }
-      <p>{{ a.dek || a.summary | tipografia }}</p>
-      <div class="story-meta">
-        Por {{ a.author }} · <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time> · {{ a.readingMinutes }}&nbsp;min
-      </div>
+      <p class="entradilla">{{ a.dek || a.summary | tipografia }}</p>
+      <p class="story-meta firma">
+        <span class="autor">Por {{ a.author }}</span>
+        @if (showSection()) {
+          <a class="en-seccion" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a
+          >,
+        }
+        <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time>
+      </p>
     </article>
   `,
 })
 export class StoryCard {
+  protected readonly wordEm = longestWordEm;
   readonly article = input.required<ArticleSummary>();
   readonly showImage = input(true);
   /** Nivel del titular: 2 en las páginas donde las tarjetas van justo debajo del título (no saltar de h1 a h3). */
   readonly level = input<2 | 3>(3);
+  /** Decir de qué sección es. Dentro de una sección no hace falta. */
+  readonly showSection = input(true);
 }

@@ -16,7 +16,6 @@ import { Pager, pageIndex } from '../../shared/ui/pager';
   styleUrl: './polls.scss',
   template: `
     <header class="page-head">
-      <div class="eyebrow">La comunidad · Participación</div>
       <h1>Encuestas</h1>
       <p class="lead">Preguntas abiertas a los lectores. Cada encuesta acompaña a uno de nuestros vídeos y admite un voto por persona.</p>
     </header>
@@ -35,15 +34,24 @@ import { Pager, pageIndex } from '../../shared/ui/pager';
           <ul class="poll-list">
             @for (p of s.data.content; track p.id) {
               <li class="poll-card" [class.closed]="p.status === 'CLOSED'">
-                <span class="badge">{{ p.status === 'OPEN' ? 'Abierta' : 'Cerrada' }}</span>
+                @if (p.status === 'CLOSED') {
+                  <span class="badge">Cerrada</span>
+                }
                 <h2><a [routerLink]="['/encuestas', p.id]">{{ p.question }}</a></h2>
-                <p class="byline">
-                  {{ p.totalVotes }} {{ p.totalVotes === 1 ? 'voto' : 'votos' }}
-                  @if (p.closesAt) {
-                    · {{ p.status === 'OPEN' ? 'Cierra el' : 'Cerró el' }} {{ p.closesAt | fecha: 'hora' }}
-                  }
-                </p>
-                <a class="read-link" [routerLink]="['/encuestas', p.id]">{{ p.status === 'OPEN' ? 'Votar' : 'Ver resultados' }}&nbsp; ↗</a>
+                <a class="btn" [class.btn--primary]="p.status === 'OPEN'" [routerLink]="['/encuestas', p.id]">{{
+                  p.status === 'OPEN' ? 'Votar' : 'Ver resultados'
+                }}</a>
+                <!-- Con cuatro votos, el recuento solo dice que no vota nadie: se enseña a partir de unos cuantos. -->
+                @if (p.totalVotes >= minimoVotos || p.closesAt) {
+                  <p class="byline">
+                    @if (p.totalVotes >= minimoVotos) {
+                      <span class="nobr">{{ p.totalVotes }} votos.</span>
+                    }
+                    @if (p.closesAt) {
+                      {{ p.status === 'OPEN' ? 'Cierra el' : 'Cerró el' }} {{ p.closesAt | fecha: 'hora' }}
+                    }
+                  </p>
+                }
               </li>
             }
           </ul>
@@ -56,6 +64,7 @@ import { Pager, pageIndex } from '../../shared/ui/pager';
   `,
 })
 export class PollsPage {
+  protected readonly minimoVotos = 10;
   private readonly content = inject(ContentService);
   private readonly setStatus = injectHttpStatus();
 

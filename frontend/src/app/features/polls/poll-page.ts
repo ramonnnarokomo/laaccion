@@ -50,7 +50,9 @@ export class PollPage {
 
   /** Encuesta actualizada tras votar (sustituye a la cargada). */
   private readonly updated = signal<Poll | null>(null);
-  protected readonly selected = signal<number | null>(null);
+  /** Respuesta pulsada. Desde la portada se llega con ella puesta (?voto=): se marca, sin votar todavía. */
+  protected readonly marcada = signal<number | null>(null);
+  protected readonly selected = computed(() => this.poll()?.options.find((o) => o.id === this.marcada())?.id ?? null);
   protected readonly sending = signal(false);
   protected readonly message = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
   protected readonly voted = signal(false);
@@ -78,7 +80,7 @@ export class PollPage {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => {
       this.updated.set(null);
-      this.selected.set(null);
+      this.marcada.set(Number(this.route.snapshot.queryParamMap.get('voto')) || null);
       this.message.set(null);
       this.revealed.set(false);
     });

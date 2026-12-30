@@ -29,9 +29,8 @@ const META: Record<LegalKind, { title: string; path: string }> = {
       font-size: clamp(36px, 5vw, 58px);
     }
     h2 {
-      font-size: 26px;
-      font-weight: 500;
-      margin: 32px 0 10px;
+      font-size: 29px;
+      margin: 34px 0 10px;
     }
     /* Las tablas de los artículos no parten sus líneas y se desplazan de lado. Aquí hay frases enteras:
        tienen que partirse, o la base legal y los plazos se quedan fuera de la pantalla. */

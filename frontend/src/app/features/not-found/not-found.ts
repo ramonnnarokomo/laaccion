@@ -12,7 +12,6 @@ import { injectHttpStatus } from '../../core/util/http-status';
       margin: 0 0 10px;
       font-size: clamp(28px, 5vw, 40px);
       line-height: 1.1;
-      font-weight: 500;
       color: var(--ink);
     }
   `,

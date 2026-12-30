@@ -24,20 +24,22 @@
     @let a = s.data;
     <article class="article">
       <header class="article-head">
-        <a class="section-label" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a>
         <h1 [style.--word-em]="wordEm(a.title)">{{ a.title | tipografia }}</h1>
         @if (a.dek) {
           <p class="dek">{{ a.dek | tipografia }}</p>
         }
-        <div class="byline">
-          Por
-          @if (authorAnchor(); as anchor) {
-            <a class="author-link" routerLink="/quienes-somos" [fragment]="anchor" rel="author">{{ a.author }}</a>
-          } @else {
-            <span>{{ a.author }}</span>
-          } ·
-          <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time> ·
-          <span class="nobr">{{ a.readingMinutes }} min de lectura</span>
+        <div class="byline firma">
+          <span class="autor">
+            Por
+            @if (authorAnchor(); as anchor) {
+              <a class="author-link" routerLink="/quienes-somos" [fragment]="anchor" rel="author">{{ a.author }}</a>
+            } @else {
+              <span>{{ a.author }}</span>
+            }
+          </span>
+          <a class="en-seccion" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a
+          >, <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time
+          >, <span class="nobr">{{ a.readingMinutes }} min de lectura</span>
         </div>
       </header>
 
@@ -83,10 +85,10 @@
 
     @if (related().length) {
       <section class="related" aria-labelledby="rel-titulo">
-        <h2 id="rel-titulo" class="section-label">Más en {{ a.category.name }}</h2>
+        <h2 id="rel-titulo" class="titulo-bloque">Más en {{ a.category.name }}</h2>
         <div class="related-grid">
           @for (r of related(); track r.slug) {
-            <app-story-card [article]="r" />
+            <app-story-card [article]="r" [showSection]="false" />
           }
         </div>
       </section>

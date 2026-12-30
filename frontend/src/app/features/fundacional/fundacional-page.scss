@@ -5,13 +5,15 @@
 }
 .eyebrow {
   text-align: center;
+  font: 700 13px var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--burgundy);
 }
 .hero-title {
   text-align: center;
-  font-size: clamp(38px, 5.4vw, 62px);
-  line-height: 1.04;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: clamp(42px, 5.6vw, 66px);
+  line-height: 1.02;
   margin: 18px 0;
 }
 .subtitle {
@@ -56,9 +58,8 @@
   color: var(--burgundy);
 }
 h2 {
-  font-size: clamp(27px, 4vw, 37px);
-  line-height: 1.08;
-  font-weight: 500;
+  font-size: clamp(30px, 4vw, 39px);
+  line-height: 1.06;
   margin: 9px 0 18px;
 }
 p {
@@ -83,10 +84,11 @@ p {
   article {
     padding: 20px;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--cream);
   }
   h3 {
-    font-size: 21px;
+    font-size: 24px;
+    line-height: 1.12;
     margin: 0 0 9px;
     color: var(--burgundy);
   }

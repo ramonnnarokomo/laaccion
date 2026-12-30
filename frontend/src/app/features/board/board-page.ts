@@ -6,7 +6,6 @@ import { tap } from 'rxjs';
 import { Announcement } from '../../core/api/models';
 import { ContentService } from '../../core/api/content.service';
 import { SeoService } from '../../core/seo/seo.service';
-import { formatFecha } from '../../core/util/fecha.pipe';
 import { injectHttpStatus } from '../../core/util/http-status';
 import { toLoadState } from '../../core/util/load-state';
 
@@ -68,7 +67,7 @@ export function toFlyers(items: Announcement[], expired: boolean): Flyer[] {
 export function canvasHeight(active: number, expired: number): number {
   const lastTop = (positions: number[][], n: number) =>
     n ? Math.max(...positions.slice(0, Math.min(n, positions.length)).map(([, top]) => top * 3.1)) : 0;
-  return Math.round(Math.max(lastTop(ACTIVE_POSITIONS, active), lastTop(EXPIRED_POSITIONS, expired)) + 340);
+  return Math.round(Math.max(lastTop(ACTIVE_POSITIONS, active), lastTop(EXPIRED_POSITIONS, expired)) + 390);
 }
 
 @Component({
@@ -96,8 +95,6 @@ export class BoardPage {
     expired: toFlyers(expired, true),
     height: canvasHeight(active.length, expired.length),
   });
-
-  protected readonly formatFecha = formatFecha;
 
   constructor() {
     inject(SeoService).set({

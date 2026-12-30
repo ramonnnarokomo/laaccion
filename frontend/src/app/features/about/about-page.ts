@@ -17,11 +17,6 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
       max-width: 700px;
       margin: 0 auto;
     }
-    h2 {
-      font-size: 26px;
-      font-weight: 500;
-      margin: 36px 0 10px;
-    }
     .sections {
       list-style: none;
       padding: 0;
@@ -29,8 +24,7 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
       display: grid;
       gap: 10px;
       li {
-        border-left: 2px solid var(--burgundy);
-        padding: 2px 0 2px 14px;
+        margin: 0;
       }
       a {
         font-weight: 600;
@@ -43,16 +37,17 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
       margin-top: 14px;
     }
     .editor {
-      border-top: 2px solid var(--ink);
+      border-top: 1px solid var(--ink);
       padding-top: 12px;
-      scroll-margin-top: 120px;
+      scroll-margin-top: 24px;
       h3 {
-        font-size: 22px;
-        margin: 0 0 4px;
+        font-size: 25px;
+        line-height: 1.1;
+        margin: 0 0 6px;
       }
       p {
         margin: 0;
-        font: 14px/1.5 var(--sans);
+        font: 15px/1.5 var(--sans);
         color: var(--stone);
       }
     }
@@ -60,8 +55,7 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
   template: `
     <article class="about">
       <header class="page-head">
-        <div class="eyebrow">Quiénes somos</div>
-        <h1>LA ACCIÓN</h1>
+        <h1>Quiénes somos</h1>
       </header>
 
       <div class="prose">
@@ -80,12 +74,12 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
 
         <h2>Secciones</h2>
         <ul class="sections">
-          <li><a routerLink="/seccion/la-accion">La Acción</a> · Ideas y actualidad.</li>
-          <li><a routerLink="/seccion/la-monada">La Mónada</a> · Ideas diarias.</li>
-          <li><a routerLink="/seccion/la-asociacion">La Asociación</a> · Cultura y sociedad.</li>
-          <li><a routerLink="/seccion/la-comunidad">La Comunidad</a> · Participación.</li>
-          <li><a routerLink="/encuestas">Encuestas</a> · Preguntas abiertas a los lectores. El voto es anónimo.</li>
-          <li><a routerLink="/tablon">El Tablón</a> · Convocatorias, encuentros, lecturas y propuestas.</li>
+          <li><a routerLink="/seccion/la-accion">La Acción</a>: ideas y actualidad.</li>
+          <li><a routerLink="/seccion/la-monada">La Mónada</a>: ideas diarias.</li>
+          <li><a routerLink="/seccion/la-asociacion">La Asociación</a>: cultura y sociedad.</li>
+          <li><a routerLink="/seccion/la-comunidad">La Comunidad</a>: participación.</li>
+          <li><a routerLink="/encuestas">Encuestas</a>: preguntas abiertas a los lectores. El voto es anónimo.</li>
+          <li><a routerLink="/tablon">El Tablón</a>: convocatorias, encuentros, lecturas y propuestas.</li>
         </ul>
 
         <h2>Cómo trabajamos</h2>
@@ -93,6 +87,10 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
           Cada texto va firmado por su autor y con su fecha de publicación. Seguimos los criterios de redacción del texto
           fundacional: fundamentar cada análisis, distinguir los hechos de las interpretaciones y de las posiciones editoriales,
           contextualizar y argumentar sin sustituir el razonamiento por consignas.
+        </p>
+        <p>
+          Los artículos firmados por LA ACCIÓN los prepara una inteligencia artificial a partir de las fuentes que se citan al
+          final, y después los revisa un editor. Si alguno tiene un error, <a routerLink="/aviso-legal" fragment="rectificaciones">dínoslo</a>.
         </p>
 
         <h2 id="editores">Editores</h2>

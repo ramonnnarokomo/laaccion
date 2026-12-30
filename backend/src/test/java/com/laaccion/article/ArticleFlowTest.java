@@ -96,6 +96,49 @@ class ArticleFlowTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.totalElements").value(0));
     }
 
+    /** Crea un artículo publicado hace esos días (o programado, si son negativos) con esas etiquetas. */
+    private void publishedWith(String title, int daysAgo, String... tags) throws Exception {
+        String date = Instant.now().minus(daysAgo, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS).toString();
+        String json = body(title, daysAgo < 0 ? "SCHEDULED" : "PUBLISHED", date)
+                .replace("[\"Democracia formal\", \"Educación\"]", "[\"" + String.join("\", \"", tags) + "\"]");
+        mvc.perform(post("/api/v1/admin/articles").with(loggedAs(editor)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void lasEtiquetasDelMomentoSonLasMasUsadasUltimamente() throws Exception {
+        publishedWith("Viejo uno", 200, "Vivienda", "Alquiler");
+        publishedWith("Viejo dos", 190, "Vivienda");
+        publishedWith("Viejo tres", 180, "Vivienda");
+        publishedWith("Nuevo uno", 3, "Investidura");
+        publishedWith("Nuevo dos", 2, "Investidura", "Congreso");
+        publishedWith("Aún no ha salido", -5, "Secreto", "Investidura");
+
+        // Manda lo reciente; lo de hace meses va detrás, y lo programado no se adelanta.
+        mvc.perform(get("/api/v1/tags/trending"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[0].slug").value("investidura"))
+                .andExpect(jsonPath("$[1].slug").value("congreso"))
+                .andExpect(jsonPath("$[2].slug").value("vivienda"))
+                .andExpect(jsonPath("$[3].slug").value("alquiler"));
+        mvc.perform(get("/api/v1/tags/trending").param("size", "2"))
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void elNombreDeUnaEtiquetaSePidePorSuDireccion() throws Exception {
+        publishedWith("Publicado", 3, "Separación de poderes");
+        publishedWith("Aún no ha salido", -5, "Secreto");
+
+        mvc.perform(get("/api/v1/tags/separacion-de-poderes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Separación de poderes"));
+        mvc.perform(get("/api/v1/tags/secreto")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/tags/no-existe")).andExpect(status().isNotFound());
+    }
+
     @Test
     void unArticuloProgramadoNoSeVeHastaSuFecha() throws Exception {
         String future = Instant.now().plus(2, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS).toString();

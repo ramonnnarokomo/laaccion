@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ArticleDetail, ArticleSummary, Board, Category, Page, Poll } from './models';
+import { ArticleDetail, ArticleSummary, Board, Category, Page, Poll, Tag } from './models';
 
 export interface ArticleQuery {
   category?: string;
@@ -31,6 +31,15 @@ export class ContentService {
 
   categories(): Observable<Category[]> {
     return this.http.get<Category[]>(`${this.base}/categories`);
+  }
+
+  tag(slug: string): Observable<Tag> {
+    return this.http.get<Tag>(`${this.base}/tags/${encodeURIComponent(slug)}`);
+  }
+
+  /** Las etiquetas de las que más se ha escrito últimamente. */
+  trendingTags(size = 8): Observable<Tag[]> {
+    return this.http.get<Tag[]>(`${this.base}/tags/trending`, { params: new HttpParams().set('size', size) });
   }
 
   board(): Observable<Board> {
