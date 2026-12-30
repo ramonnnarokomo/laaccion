@@ -19,6 +19,14 @@ interface NavItem {
 const ALTO_FIJA = 56;
 
 /**
+ * El logo, en una imagen por tamaño. Un SVG tan pequeño y con trazos tan finos lo pinta la tarjeta gráfica, y a
+ * tamaño normal le salen los rayos y el lema a trocitos. Estas van a su medida exacta en píxeles y se ven como son;
+ * el SVG queda para cuando se amplía la página.
+ */
+const srcset = (nombre: string, anchos: number[], svg: number) =>
+  [...anchos.map((w) => `/img/${nombre}-${w}.webp ${w}w`), `/img/${nombre}.svg ${svg}w`].join(', ');
+
+/**
  * Cabecera, secciones y pie de todas las páginas públicas. La portada lleva la cabecera grande, de
  * periódico, con los lemas y la fecha; dentro, el logo en letras y las secciones en una línea, para que lo
  * primero que se vea al entrar en una sección o en un artículo sea su contenido.
@@ -46,6 +54,8 @@ const ALTO_FIJA = 56;
             <a class="brand-logo" routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
               <img
                 src="/img/logo.svg"
+                [attr.srcset]="logo"
+                sizes="(max-width: 620px) 246px, 420px"
                 width="1680"
                 height="560"
                 alt="LA ACCIÓN: pensamiento, cultura, democracia"
@@ -62,7 +72,7 @@ const ALTO_FIJA = 56;
         } @else {
           <app-menu-lateral />
           <a class="logo-letras" routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
-            <img src="/img/logo-letras.svg" width="1318" height="240" alt="LA ACCIÓN" />
+            <img src="/img/logo-letras.svg" [attr.srcset]="logoDentro" sizes="(min-width: 1024px) and (pointer: fine) 181px, (max-width: 620px) 170px, 198px" width="1318" height="240" alt="LA ACCIÓN" />
           </a>
         }
         <nav class="nav" aria-label="Secciones">
@@ -80,7 +90,7 @@ const ALTO_FIJA = 56;
               <span class="rotulo">Menú</span>
             </button>
             <a class="logo-letras" routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
-              <img src="/img/logo-letras.svg" width="1318" height="240" alt="LA ACCIÓN" />
+              <img src="/img/logo-letras.svg" [attr.srcset]="logoBarra" sizes="(min-width: 1024px) and (pointer: fine) 132px, 148px" width="1318" height="240" alt="LA ACCIÓN" />
             </a>
             <div class="nav">
               @for (item of nav; track item.link) {
@@ -98,7 +108,7 @@ const ALTO_FIJA = 56;
       <footer class="site-footer">
         <div>
           <a routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
-            <img src="/img/logo-letras.svg" width="1318" height="240" alt="LA ACCIÓN" loading="lazy" />
+            <img src="/img/logo-letras.svg" [attr.srcset]="logoPie" sizes="(min-width: 1024px) and (pointer: fine) 148px, 170px" width="1318" height="240" alt="LA ACCIÓN" loading="lazy" />
           </a>
           <p>
             Periódico independiente y sin ánimo de lucro. Lo editan
@@ -128,6 +138,13 @@ const ALTO_FIJA = 56;
 })
 export class PublicLayout {
   private readonly router = inject(Router);
+
+  // Cada sitio, con su medida y las de más densidad. No llevan las de los otros: Chrome aprovecharía una más grande que
+  // ya tuviera cargada y la encogería.
+  protected readonly logo = srcset('logo', [420, 525, 630, 738, 840], 1680);
+  protected readonly logoDentro = srcset('logo-letras', [181, 264, 363, 544], 1318);
+  protected readonly logoBarra = srcset('logo-letras', [132, 198, 264, 363, 544], 1318);
+  protected readonly logoPie = srcset('logo-letras', [148, 198, 264, 363, 544], 1318);
 
   protected readonly portada = toSignal(
     this.router.events.pipe(

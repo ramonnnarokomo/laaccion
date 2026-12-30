@@ -43,9 +43,10 @@
   --shell: 1280px;
   --gutter: 34px;
   --tamano: 1;
-  --ancho-logo: 460px;
+  --ancho-logo: 420px;
   --alto-letras: 36px;
   --alto-letras-fija: 27px;
+  --alto-letras-pie: 31px;
   color-scheme: light;
 }
 /* En un ordenador, todo el periódico un 10 % más pequeño: cabe más en la primera pantalla (como al 90 % del
@@ -54,11 +55,12 @@
   :root {
     --tamano: 0.9;
     --alto-fija: calc(50px / var(--tamano)); /* 50 px justos en pantalla: con decimales, la barra se ve borrosa */
-    /* El logo, igual: sus líneas y los filos de las letras caen en píxeles enteros con 420 px de ancho en la portada,
-       33 de alto en la cabecera interior y 24 en la barra fija. Con otras medidas se ve, pero más blando. */
+    /* El logo, igual: 420 px de ancho en la portada, 33 de alto en la cabecera interior, 24 en la barra fija y 27 en el
+       pie. Son las medidas de sus imágenes (public/img/logo-*.webp): si se cambia una, hay que rehacer la imagen. */
     --ancho-logo: calc(420px / var(--tamano));
     --alto-letras: calc(33px / var(--tamano));
     --alto-letras-fija: calc(24px / var(--tamano));
+    --alto-letras-pie: calc(27px / var(--tamano));
   }
 }
 app-public-layout {
@@ -392,8 +394,8 @@ main {
   font: 15px/1.5 var(--sans);
   img {
     display: block;
-    width: 168px;
-    height: auto;
+    width: auto;
+    height: var(--alto-letras-pie);
   }
   p {
     max-width: 40ch;

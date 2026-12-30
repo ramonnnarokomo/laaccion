@@ -15,7 +15,7 @@ import { TurnstileService } from '../../core/util/turnstile.service';
   template: `
     <main class="login">
       <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
-        <img src="/img/logo.svg" width="280" height="93" alt="LA ACCIÓN" />
+        <img src="/img/logo-420.webp" srcset="/img/logo-420.webp 420w, /img/logo-738.webp 738w" sizes="240px" width="240" height="80" alt="LA ACCIÓN" />
         <h1>Panel editorial</h1>
         <label>
           Correo electrónico
