@@ -5,8 +5,7 @@ import { ORG_ID, WEBSITE_ID, breadcrumbNode, organizationNode } from '../../core
 import { PaginaCasa, Parte } from '../../shared/ui/pagina-casa';
 
 /**
- * Cómo trabajamos: las normas, quién firma, cómo se hace un artículo de la redacción automática (lo que dice GUIA.md del repo
- * laaccion-redaccion: si cambia allí, hay que cambiarlo aquí), las fotos, las encuestas y los errores.
+ * Cómo trabajamos: las normas, quién firma y qué hace la inteligencia artificial, las fotos, las encuestas y los errores.
  * Página estática: se genera en el build (prerender).
  */
 @Component({
@@ -25,7 +24,6 @@ export class MethodPage {
   protected readonly partes: readonly Parte[] = [
     { id: 'normas', titulo: 'Las normas de la casa' },
     { id: 'firmas', titulo: 'Quién firma y qué hace la inteligencia artificial' },
-    { id: 'pasos', titulo: 'Así se hace un artículo de LA ACCIÓN' },
     { id: 'fotos', titulo: 'Las fotos' },
     { id: 'encuestas', titulo: 'Las encuestas' },
     { id: 'errores', titulo: 'Si nos equivocamos' },
@@ -35,7 +33,7 @@ export class MethodPage {
   constructor() {
     inject(SeoService).set({
       title: 'Cómo trabajamos',
-      description: `De dónde salen los datos de ${SITE_NAME}, quién firma cada texto, qué hace la inteligencia artificial y qué pasa cuando nos equivocamos.`,
+      description: `Las normas de ${SITE_NAME}, quién firma cada texto, qué hace la inteligencia artificial y qué pasa cuando nos equivocamos.`,
       path: '/como-trabajamos',
       jsonLd: [
         {

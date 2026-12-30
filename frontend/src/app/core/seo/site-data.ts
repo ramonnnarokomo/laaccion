@@ -74,7 +74,7 @@ export function organizationNode(): Record<string, unknown> {
     foundingDate: '2026',
     founder: EDITORS.filter((e) => e.founder).map((e) => ({ '@type': 'Person', '@id': personId(e), name: e.name })),
     publishingPrinciples: [absoluteUrl('/texto-fundacional'), absoluteUrl('/como-trabajamos')],
-    verificationFactCheckingPolicy: absoluteUrl('/como-trabajamos#pasos'),
+    verificationFactCheckingPolicy: absoluteUrl('/como-trabajamos#normas'),
     correctionsPolicy: absoluteUrl('/como-trabajamos#errores'),
     ownershipFundingInfo: absoluteUrl('/quienes-somos#dinero'),
     masthead: absoluteUrl('/quienes-somos#editores'),

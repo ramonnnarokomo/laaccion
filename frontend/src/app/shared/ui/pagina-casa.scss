@@ -119,24 +119,6 @@
     margin: 0;
   }
 }
-.casa .prose ol.pasos {
-  padding: 0;
-  list-style: none;
-  counter-reset: paso;
-  li {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    margin: 0;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
-    &::before {
-      counter-increment: paso;
-      content: counter(paso);
-      font: var(--peso-titular) 30px/1 var(--titulares);
-      color: var(--burgundy);
-    }
-  }
-}
 /* Las tablas de los artículos no parten sus líneas y se desplazan de lado. Aquí hay frases enteras: tienen que
    partirse, o los plazos se quedan fuera de la pantalla. */
 .casa .prose table {

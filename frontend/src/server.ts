@@ -507,7 +507,7 @@ app.get('/llms.txt', async (_req, res) => {
         '## Sobre la publicación',
         '',
         `- [Quiénes somos](${SITE_URL}/quienes-somos): qué es LA ACCIÓN, qué defiende, de qué vive y quién la edita`,
-        `- [Cómo trabajamos](${SITE_URL}/como-trabajamos): fuentes, quién firma cada texto, uso de la inteligencia artificial y correcciones`,
+        `- [Cómo trabajamos](${SITE_URL}/como-trabajamos): normas, quién firma cada texto, uso de la inteligencia artificial y correcciones`,
         `- [Texto fundacional](${SITE_URL}/texto-fundacional): declaración de principios sobre la Democracia Formal, la hegemonía cultural y la libertad política colectiva`,
         `- [Escríbenos](${SITE_URL}/contacto): publicar un texto, avisar de un error o pedir una rectificación`,
         `- [Aviso legal](${SITE_URL}/aviso-legal): titular, condiciones de uso y derecho de rectificación`,
