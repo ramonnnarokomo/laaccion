@@ -1,0 +1,272 @@
+.casa-dentro {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 720px);
+  gap: 0 72px;
+  align-items: start;
+}
+
+/* ------------------------------------------------------------ El índice */
+
+.indice {
+  position: sticky;
+  top: calc(var(--alto-fija) + 26px);
+  font: 15px/1.4 var(--sans);
+  button {
+    display: none;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+  li:first-child {
+    border-top: 1px solid var(--line);
+  }
+  a {
+    display: block;
+    padding: 9px 0;
+    color: var(--stone);
+    &:hover {
+      color: var(--burgundy);
+    }
+    &[aria-current] {
+      color: var(--burgundy);
+      font-weight: 600;
+    }
+  }
+}
+.casa--numerada {
+  .indice ol,
+  .casa-texto {
+    counter-reset: parte;
+  }
+  .indice a {
+    display: grid;
+    grid-template-columns: 1.9em 1fr;
+    &::before {
+      counter-increment: parte;
+      content: counter(parte) '.';
+    }
+  }
+  .casa-texto > h2::before {
+    counter-increment: parte;
+    content: counter(parte) '. ';
+  }
+}
+
+/* ------------------------------------------------------------ El texto */
+
+.casa-texto {
+  font-size: 18px;
+  line-height: 1.62;
+  > h2 {
+    margin: 46px 0 12px;
+    font-size: 30px;
+  }
+  > :first-child {
+    margin-top: 0;
+  }
+  h3 {
+    margin: 30px 0 8px;
+    font-size: 23px;
+  }
+  .actualizada {
+    margin: 44px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font: 14px/1.5 var(--sans);
+    color: var(--stone);
+  }
+}
+/* Lo importante, en unas líneas, antes del detalle. */
+.casa .en-corto {
+  padding: 22px 28px 20px;
+  background: var(--cream);
+  h2 {
+    margin: 0 0 10px;
+    font-size: 25px;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 16px/1.5 var(--sans);
+  }
+  li {
+    margin: 0;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+}
+/* Una ficha: el nombre de cada dato y el dato. */
+.casa .ficha {
+  margin: 0 0 1.4em;
+  font: 16px/1.5 var(--sans);
+  > div {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 2px 20px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+  }
+}
+.casa .prose ol.pasos {
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    &::before {
+      counter-increment: paso;
+      content: counter(paso);
+      font: var(--peso-titular) 30px/1 var(--titulares);
+      color: var(--burgundy);
+    }
+  }
+}
+/* Las tablas de los artículos no parten sus líneas y se desplazan de lado. Aquí hay frases enteras: tienen que
+   partirse, o los plazos se quedan fuera de la pantalla. */
+.casa .prose table {
+  display: table;
+  width: 100%;
+  margin: 10px 0 24px;
+  border-collapse: collapse;
+  font: 15px/1.5 var(--sans);
+  :is(th, td) {
+    padding: 11px 16px 11px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    white-space: normal;
+  }
+  tbody tr:nth-child(even) {
+    background: none;
+  }
+  th {
+    min-width: 110px;
+    font-size: 15px;
+  }
+  thead th {
+    border-bottom: 2px solid var(--ink);
+    color: var(--burgundy);
+  }
+}
+
+@media (max-width: 960px) {
+  .casa-dentro {
+    grid-template-columns: minmax(0, 720px);
+  }
+  .indice {
+    position: static;
+    margin-bottom: 26px;
+    border-block: 1px solid var(--line);
+    button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: 600 16px var(--sans);
+      cursor: pointer;
+      &::after {
+        content: '';
+        width: 9px;
+        height: 9px;
+        margin: -5px 4px 0 0;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        rotate: 45deg;
+      }
+      &[aria-expanded='true']::after {
+        margin-top: 5px;
+        rotate: 225deg;
+      }
+    }
+    &:not(.abierto) ol {
+      display: none;
+    }
+    li:last-child {
+      border-bottom: 0;
+    }
+    a {
+      padding: 12px 0;
+      font-size: 16px;
+    }
+  }
+}
+@media (max-width: 700px) {
+  .casa-texto {
+    font-size: 17px;
+    > h2 {
+      margin-top: 38px;
+      font-size: 26px;
+    }
+    h3 {
+      font-size: 21px;
+    }
+  }
+  .casa .en-corto {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .casa .ficha > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* En el móvil, una ficha por fila, con el nombre de cada dato encima. */
+  .casa .prose table {
+    &,
+    tbody,
+    tr,
+    tbody :is(th, td) {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tr {
+      padding: 14px 0;
+      border-top: 1px solid var(--ink);
+    }
+    tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+    tbody th {
+      font-size: 17px;
+    }
+    td::before {
+      content: attr(data-columna);
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--burgundy);
+    }
+  }
+}
+@media print {
+  .indice {
+    display: none;
+  }
+}

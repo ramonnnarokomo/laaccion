@@ -9,6 +9,7 @@ import { SITE_NAME, SeoService, absoluteUrl } from '../../core/seo/seo.service';
 import { ORG_ID, WEBSITE_ID, breadcrumbNode } from '../../core/seo/site-data';
 import { injectHttpStatus } from '../../core/util/http-status';
 import { LoadState, toLoadState } from '../../core/util/load-state';
+import { EscribeTu } from '../../shared/ui/escribe-tu';
 import { Pager, pageIndex } from '../../shared/ui/pager';
 import { StoryCard } from '../../shared/ui/story-card';
 
@@ -36,7 +37,7 @@ function prettify(slug: string): string {
 /** Listado de una sección (/seccion/:slug) o de una etiqueta (/etiqueta/:slug), con paginación. */
 @Component({
   selector: 'app-listing-page',
-  imports: [RouterLink, StoryCard, Pager],
+  imports: [RouterLink, StoryCard, Pager, EscribeTu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .grid {
@@ -83,6 +84,9 @@ function prettify(slug: string): string {
           <app-pager [page]="l.page.page" [totalPages]="l.page.totalPages" />
         } @else {
           <div class="state"><p>Todavía no hay artículos en esta sección.</p></div>
+        }
+        @if (l.kind === 'section' && l.slug === 'la-comunidad') {
+          <app-escribe-tu [detalle]="true" />
         }
       }
     }

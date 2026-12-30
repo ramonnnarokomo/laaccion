@@ -1,0 +1,104 @@
+<app-pagina-casa
+  titulo="Cómo trabajamos"
+  entradilla="Cada dato con su fuente y cada opinión con su firma."
+  actualizada="30 de diciembre de 2026"
+  [partes]="partes"
+>
+  <h2 id="normas">Las normas de la casa</h2>
+  <p>
+    LA ACCIÓN tiene una línea editorial y la enseña: está en nuestro <a routerLink="/texto-fundacional">texto fundacional</a>. Y a todo lo
+    que publica le pide esto:
+  </p>
+  <ul>
+    <li><strong>Argumentar con razones y datos.</strong> Se critican ideas, reglas y decisiones.</li>
+    <li><strong>Separar los hechos de la opinión,</strong> también cuando la opinión es nuestra.</li>
+    <li><strong>Dar el mejor argumento de quien discrepa,</strong> y contestarlo.</li>
+    <li><strong>Quedarse con la versión seria de cada crítica:</strong> la que se puede demostrar con documentos.</li>
+    <li><strong>Cambiar de opinión cuando los datos nos desmienten,</strong> y contarlo.</li>
+  </ul>
+
+  <h2 id="firmas">Quién firma y qué hace la inteligencia artificial</h2>
+  <dl class="ficha">
+    <div>
+      <dt>Una persona</dt>
+      <dd>
+        El texto es suyo y responde de él. Puede ayudarse de la inteligencia artificial para documentarse o para pulirlo, pero la última
+        palabra es suya.
+      </dd>
+    </div>
+    <div>
+      <dt>LA ACCIÓN</dt>
+      <dd>
+        Lo prepara nuestra redacción automática: una inteligencia artificial que escribe dos artículos de actualidad por semana. Un aviso
+        lo dice al principio del texto. Responden de él los editores.
+      </dd>
+    </div>
+    <div>
+      <dt>Un lector</dt>
+      <dd>
+        Escribe en <a routerLink="/seccion/la-comunidad">La Comunidad</a> con su nombre y apellidos. Un editor lo lee antes de publicarlo.
+      </dd>
+    </div>
+  </dl>
+
+  <h2 id="pasos">Así se hace un artículo de LA ACCIÓN</h2>
+  <ol class="pasos">
+    <li>
+      <span>Se elige una noticia de los últimos tres días. Los lunes toca política; los viernes, cultura y sociedad.</span>
+    </li>
+    <li>
+      <span>
+        Se abren los documentos: el BOE, el Congreso, el INE, el CIS, las sentencias. Y se comparan al menos dos medios de líneas
+        distintas.
+      </span>
+    </li>
+    <li>
+      <span>
+        Se escribe. Los porcentajes se calculan con los datos de la fuente, y lo que no se puede comprobar se queda fuera.
+      </span>
+    </li>
+    <li>
+      <span>
+        Una segunda inteligencia artificial, que no ha visto el trabajo de la primera, vuelve a abrir las fuentes y comprueba una a una
+        las cifras, las fechas, los nombres y las citas.
+      </span>
+    </li>
+    <li><span>Sale solo si todo cuadra. Preferimos un día sin artículo a un dato falso.</span></li>
+    <li><span>Sale con el aviso arriba y la lista de fuentes abajo, para que las abras tú también.</span></li>
+    <li><span>Los editores lo leen una vez publicado, y corrigen o retiran lo que haga falta.</span></li>
+  </ol>
+
+  <h2 id="fotos">Las fotos</h2>
+  <p>
+    Buscamos fotos reales y con licencia libre, y debajo ponemos quién la hizo y con qué licencia. Si una foto es de otro año o de otro
+    sitio, el pie lo dice. No usamos imágenes hechas con inteligencia artificial.
+  </p>
+
+  <h2 id="encuestas">Las encuestas</h2>
+  <p>
+    Son preguntas abiertas a quien quiera contestar. El resultado cuenta lo que piensa la gente que ha votado aquí; para saber lo que piensa
+    España entera haría falta un sondeo. Cada conexión vota una vez y el voto es secreto, también para nosotros.
+  </p>
+  <p>
+    En la calle, igual: contestar es voluntario y anónimo, y en vídeo solo sale quien ha firmado su permiso.
+  </p>
+
+  <h2 id="errores">Si nos equivocamos</h2>
+  <p>
+    Lo corregimos en el propio artículo y contamos qué decía antes, con la fecha. En noviembre escribimos que a Madrid le tocaban 37
+    diputados y eran 38: <a routerLink="/articulo/el-29n-no-vas-a-elegir-a-nadie">la corrección está al final de ese artículo</a>.
+  </p>
+  <p>
+    Si ves un error, avísanos con el enlace y, si lo tienes, con el dato bueno. Y si lo que está mal habla de ti, tienes además
+    <a routerLink="/aviso-legal" fragment="rectificaciones">derecho a una rectificación</a>.
+  </p>
+  <p><a class="btn" routerLink="/contacto" fragment="error">Avisar de un error</a></p>
+
+  <h2 id="compromisos">A lo que nos comprometemos</h2>
+  <ul>
+    <li>Medir a todos los partidos con la misma vara.</li>
+    <li>Respetar la presunción de inocencia: quien está siendo investigado es inocente mientras no haya una sentencia.</li>
+    <li>Poner titulares que el texto sostiene.</li>
+    <li>Publicar un texto por lo que dice. Salir en LA ACCIÓN es gratis.</li>
+  </ul>
+</app-pagina-casa>

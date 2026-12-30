@@ -73,7 +73,13 @@ export function organizationNode(): Record<string, unknown> {
     email: CONTACT_EMAIL,
     foundingDate: '2026',
     founder: EDITORS.filter((e) => e.founder).map((e) => ({ '@type': 'Person', '@id': personId(e), name: e.name })),
-    publishingPrinciples: absoluteUrl('/texto-fundacional'),
+    publishingPrinciples: [absoluteUrl('/texto-fundacional'), absoluteUrl('/como-trabajamos')],
+    verificationFactCheckingPolicy: absoluteUrl('/como-trabajamos#pasos'),
+    correctionsPolicy: absoluteUrl('/como-trabajamos#errores'),
+    ownershipFundingInfo: absoluteUrl('/quienes-somos#dinero'),
+    masthead: absoluteUrl('/quienes-somos#editores'),
+    actionableFeedbackPolicy: absoluteUrl('/contacto'),
+    contactPoint: { '@type': 'ContactPoint', contactType: 'Redacción', email: CONTACT_EMAIL, url: absoluteUrl('/contacto'), availableLanguage: 'es' },
     ...(SOCIAL_PROFILES.length ? { sameAs: [...SOCIAL_PROFILES] } : {}),
   };
 }

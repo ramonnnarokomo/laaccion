@@ -1,183 +1,394 @@
-<article class="legal">
-  <header class="page-head">
-    <h1>{{ title }}</h1>
-  </header>
-
-  <div class="prose">
-    @switch (kind) {
-      @case ('aviso') {
-        <p>
-          En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se
-          informa de los datos del titular de este sitio web.
-        </p>
-        <h2 id="contacto">Titular</h2>
+@switch (kind) {
+  @case ('aviso') {
+    <app-pagina-casa
+      titulo="Aviso legal"
+      entradilla="Quién responde de esta web y qué puedes hacer con lo que publicamos."
+      actualizada="30 de diciembre de 2026"
+      [partes]="partes"
+      [numerada]="true"
+    >
+      <section class="en-corto" aria-labelledby="corto">
+        <h2 id="corto">En corto</h2>
         <ul>
-          <li><strong>Titular:</strong> LA ACCIÓN, proyecto editorial independiente y sin ánimo de lucro (sin personalidad jurídica propia)</li>
-          <li><strong>Editores:</strong> {{ editors }}</li>
-          <li><strong>Correo electrónico:</strong>&ngsp;<a href="mailto:contacto@laaccion.com">contacto@laaccion.com</a></li>
-          <li><strong>Sitio web:</strong> laaccion.com</li>
+          <li>Detrás hay personas con nombre y apellidos: {{ editores }}.</li>
+          <li>Puedes leer, enlazar y citar lo que quieras. Para copiar un artículo entero, pídenoslo antes.</li>
+          <li>Lo que nos mandas para publicar sigue siendo tuyo.</li>
+          <li>Si contamos sobre ti algo que no es cierto, lo rectificamos.</li>
         </ul>
-        <h2>Objeto</h2>
-        <p>
-          LA ACCIÓN es una publicación digital independiente de pensamiento, cultura y democracia. El acceso es gratuito y no requiere
-          registro.
-        </p>
-        <h2>Propiedad intelectual</h2>
-        <p>
-          Los textos, imágenes, logotipos y diseño del sitio pertenecen a sus autores o a LA ACCIÓN. Se permite citar fragmentos
-          indicando la fuente y enlazando al original. Para cualquier otra reproducción hace falta autorización previa.
-        </p>
-        <p>
-          Las fotos de otros autores llevan debajo su nombre y su licencia, y se usan en las condiciones de esa licencia. Si eres
-          autor de una imagen y crees que no la hemos usado bien, escríbenos a
-          <a href="mailto:contacto@laaccion.com">contacto@laaccion.com</a>.
-        </p>
-        <h2>Opiniones y contenidos de terceros</h2>
-        <p>
-          Los artículos firmados expresan la opinión de sus autores. Los anuncios del Tablón los publica la redacción a petición de sus
-          organizadores, que son responsables de la información de sus actividades.
-        </p>
-        <h2 id="rectificaciones">Rectificaciones</h2>
-        <p>
-          Si un artículo habla de ti y cuenta algo inexacto que te perjudica, tienes derecho a que lo rectifiquemos. Escríbenos a
-          <a href="mailto:contacto@laaccion.com">contacto@laaccion.com</a> con el enlace y lo que no es correcto. Publicaremos la
-          rectificación que corresponda y dejaremos un aviso en el artículo original.
-        </p>
-        <h2 id="comentarios">Comentarios en nuestras redes sociales</h2>
-        <p>
-          Los comentarios que otras personas publican en nuestros perfiles de Instagram, TikTok y YouTube expresan la opinión de quien
-          los escribe, no la de LA ACCIÓN. No los revisamos antes de que se publiquen.
-        </p>
-        <p>
-          Queremos debate, también con quien no piensa como nosotros. En cuanto los vemos, retiramos los insultos, las amenazas, las
-          acusaciones de delitos sin pruebas, el odio contra personas o grupos, los datos personales de otros y la publicidad.
-        </p>
-        <p>
-          Si un comentario te perjudica o crees que es ilegal, escríbenos a
-          <a href="mailto:contacto@laaccion.com">contacto@laaccion.com</a> con el enlace. Lo revisaremos y, si incumple estas normas, lo
-          quitaremos cuanto antes.
-        </p>
-        <h2>Enlaces externos</h2>
-        <p>LA ACCIÓN no se hace responsable del contenido de los sitios web de terceros a los que se enlaza.</p>
-        <h2>Legislación aplicable</h2>
-        <p>Este aviso se rige por la legislación española.</p>
+      </section>
+
+      <h2 id="titular">Quién responde de esta web</h2>
+      <dl class="ficha" id="contacto">
+        <div>
+          <dt>Titular</dt>
+          <dd>LA ACCIÓN (laaccion.com), periódico digital independiente y sin ánimo de lucro</dd>
+        </div>
+        <div>
+          <dt>Editores</dt>
+          <dd>{{ editores }}</dd>
+        </div>
+        <div>
+          <dt>Correo</dt>
+          <dd><a routerLink="/contacto">{{ correo }}</a></dd>
+        </div>
+        <div>
+          <dt>Forma jurídica</dt>
+          <dd>Proyecto personal de sus editores, sin NIF ni domicilio social propios</dd>
+        </div>
+        <div>
+          <dt>Financiación</dt>
+          <dd>La pagan sus editores. Sin publicidad, ventas, suscripciones, donaciones ni dinero público</dd>
+        </div>
+      </dl>
+      <p>
+        Damos estos datos por la Ley 34/2002, de servicios de la sociedad de la información (LSSI). Si algún día LA ACCIÓN tiene
+        ingresos o se constituye como asociación, aquí estarán también su NIF y su domicilio.
+      </p>
+
+      <h2 id="que-es">Qué es LA ACCIÓN</h2>
+      <p>
+        Una publicación de pensamiento, cultura y democracia, con artículos, encuestas y un tablón de convocatorias. Leerla y
+        participar es gratis y no hace falta registrarse. En <a routerLink="/como-trabajamos">Cómo trabajamos</a> contamos de dónde
+        salen los datos y qué hace la inteligencia artificial.
+      </p>
+
+      <h2 id="uso">Qué puedes hacer con lo que publicamos</h2>
+      <p>Los textos, el diseño y el logotipo son de sus autores o de LA ACCIÓN, y los protege la Ley de Propiedad Intelectual.</p>
+      <h3>Sin pedir permiso</h3>
+      <ul>
+        <li>Leer, enlazar y compartir cualquier página.</li>
+        <li>Citar un fragmento para comentarlo, criticarlo o enseñarlo, diciendo de quién es y enlazando al artículo.</li>
+      </ul>
+      <h3>Solo si lo hablamos antes</h3>
+      <ul>
+        <li>
+          Copiar un artículo entero, o casi, en otra web, en papel o en un vídeo. Reservamos los derechos sobre nuestros artículos
+          de actualidad (artículo 33.1 de esa ley).
+        </li>
+        <li>Cambiar lo que dice un texto o publicarlo sin su firma.</li>
+        <li>Usar nuestro nombre o nuestro logotipo como si hablaras por LA ACCIÓN.</li>
+      </ul>
+      <p>Si quieres reproducir algo, <a routerLink="/contacto">escríbenos</a>.</p>
+
+      <h2 id="fotos">Las fotos de otros autores</h2>
+      <p>
+        Llevan debajo el nombre de su autor y su licencia. Para reutilizarlas valen las condiciones de esa licencia, no las nuestras.
+        Si eres autor de una imagen y crees que no la hemos usado bien, <a routerLink="/contacto">escríbenos</a> y lo arreglamos.
+      </p>
+
+      <h2 id="lectores">Si nos mandas un texto</h2>
+      <p>En <a routerLink="/seccion/la-comunidad">La Comunidad</a> publicamos lo que escriben los lectores. Al mandarnos el tuyo:</p>
+      <ul>
+        <li>Nos dices que lo has escrito tú y que no copia a nadie.</li>
+        <li>Sigue siendo tuyo. Puedes publicarlo también donde quieras.</li>
+        <li>
+          Nos autorizas a publicarlo en laaccion.com y a difundirlo en nuestras redes: gratis, sin exclusiva, para cualquier país y
+          mientras siga en la web.
+        </li>
+        <li>Lo lee un editor y decide si sale. Corregimos las erratas; cualquier otro cambio te lo enseñamos antes.</li>
+        <li>Sale con tu nombre y apellidos.</li>
+        <li>Si eres menor de edad, necesitamos también el permiso de tu madre, tu padre o tu tutor.</li>
+      </ul>
+      <p>No pagamos por los textos ni cobramos por publicarlos. Si un día quieres que retiremos el tuyo, escríbenos y lo quitamos.</p>
+
+      <h2 id="opiniones">De quién es cada opinión</h2>
+      <p>
+        Un artículo firmado por una persona dice lo que piensa esa persona, y ella responde de él. Los que firma LA ACCIÓN dan la
+        posición del periódico y de ellos responden los editores.
+        <a routerLink="/como-trabajamos" fragment="pasos">Los prepara una inteligencia artificial</a> y llevan un aviso que lo dice.
+      </p>
+      <p>
+        Los textos de La Comunidad son de los lectores que los firman. Las convocatorias de
+        <a routerLink="/tablon">El Tablón</a> son de quien las organiza: confirma con ellos el día y el sitio antes de ir.
+      </p>
+
+      <h2 id="rectificaciones">Errores y rectificaciones</h2>
+      <p>
+        Si ves un error, <a routerLink="/contacto" fragment="error">dínoslo</a> y lo corregimos. Y si un artículo
+        habla de ti, la ley te da además dos derechos.
+      </p>
+      <h3>Rectificar un hecho que no es cierto</h3>
+      <p>
+        Si un artículo cuenta sobre ti un hecho inexacto que puede perjudicarte, puedes mandarnos tu rectificación en los siete días
+        naturales siguientes a su publicación (Ley Orgánica 2/1984). Tiene que limitarse a los hechos y no ser mucho más larga que lo
+        que rectifica.
+      </p>
+      <p>
+        La publicaremos entera, gratis y sin comentarios en los tres días siguientes a recibirla, tan visible como el artículo, y
+        dejaremos un aviso en él. Si ha pasado más tiempo, escríbenos igual: un dato falso lo corregimos siempre.
+      </p>
+      <h3>Poner al día una noticia antigua</h3>
+      <p>
+        Si un artículo sobre ti era cierto cuando salió, pero ya no refleja tu situación y eso te perjudica, puedes pedirnos un aviso
+        de actualización (artículo 86 de la Ley Orgánica 3/2018). Por ejemplo, si una sentencia posterior te da la razón. Lo pondremos
+        en el propio artículo, a la vista.
+      </p>
+      <p><a class="btn" routerLink="/contacto" fragment="rectificacion">Pedir una rectificación</a></p>
+
+      <h2 id="comentarios">Comentarios en nuestras redes sociales</h2>
+      <p>
+        Los comentarios que otras personas publican en nuestros perfiles de Instagram, TikTok y YouTube expresan la opinión de quien
+        los escribe, no la de LA ACCIÓN. No los revisamos antes de que se publiquen.
+      </p>
+      <p>
+        Queremos debate, también con quien no piensa como nosotros. En cuanto los vemos, retiramos los insultos, las amenazas, las
+        acusaciones de delitos sin pruebas, el odio contra personas o grupos, los datos personales de otros y la publicidad.
+      </p>
+      <p>
+        Si un comentario te perjudica o crees que es ilegal, <a routerLink="/contacto">escríbenos</a> con el enlace. Lo revisaremos y,
+        si incumple estas normas, lo quitaremos cuanto antes.
+      </p>
+
+      <h2 id="enlaces">Enlaces y responsabilidad</h2>
+      <p>
+        Enlazamos a otras webs, sobre todo para que compruebes nuestras fuentes. No decidimos lo que publican ni respondemos de ello.
+      </p>
+      <p>
+        Hacemos lo posible para que lo que publicamos sea exacto y la web funcione, pero no podemos garantizarlo siempre. Lo que lees
+        aquí es información y opinión: no sustituye el consejo de un abogado, un médico o un asesor.
+      </p>
+
+      <h2 id="ley">Ley aplicable</h2>
+      <p>Este aviso se rige por la ley española.</p>
+    </app-pagina-casa>
+  }
+
+  @case ('privacidad') {
+    <app-pagina-casa
+      titulo="Política de privacidad"
+      entradilla="Qué sabemos de ti, para qué lo usamos y cómo nos pides que lo borremos."
+      actualizada="30 de diciembre de 2026"
+      [partes]="partes"
+      [numerada]="true"
+    >
+      <section class="en-corto" aria-labelledby="corto">
+        <h2 id="corto">En corto</h2>
+        <ul>
+          <li>Para leer, votar o escribirnos no hace falta registrarse.</li>
+          <li>No medimos lo que lees: no hay analítica, ni publicidad, ni perfiles.</li>
+          <li>Nadie puede saber qué has votado. Nosotros tampoco.</li>
+          <li>No vendemos ni cedemos tus datos.</li>
+          <li>Si nos pides que borremos lo tuyo, te contestamos en un mes.</li>
+        </ul>
+      </section>
+
+      <h2 id="responsable">Quién responde de tus datos</h2>
+      <p>
+        LA ACCIÓN, proyecto editorial independiente y sin ánimo de lucro de sus editores, {{ editores }}. Para cualquier cosa sobre tus
+        datos, escríbenos a <a routerLink="/contacto" fragment="datos">{{ correo }}</a>.
+      </p>
+      <p>
+        Seguimos el Reglamento General de Protección de Datos de la Unión Europea (RGPD) y la Ley Orgánica 3/2018, de protección de
+        datos.
+      </p>
+
+      <h2 id="datos">Qué sabemos de ti, según lo que hagas</h2>
+      <ul class="lo-tuyo" aria-label="Ve a tu caso">
+        @for (c of casos; track c.id) {
+          <li><a [routerLink]="[]" [fragment]="c.id">{{ c.corto }}</a></li>
+        }
+      </ul>
+      @for (c of casos; track c.id) {
+        <h3 [id]="c.id">{{ c.titulo }}</h3>
+        <dl class="ficha">
+          <div>
+            <dt>Qué datos</dt>
+            <dd>{{ c.datos }}</dd>
+          </div>
+          <div>
+            <dt>Para qué</dt>
+            <dd>{{ c.para }}</dd>
+          </div>
+          <div>
+            <dt>Base legal</dt>
+            <dd>{{ c.base }}</dd>
+          </div>
+          <div>
+            <dt>Cuánto tiempo</dt>
+            <dd>
+              {{ c.tiempo }}
+              @if (c.enlace; as e) {
+                <a [routerLink]="e.ruta" [fragment]="e.ancla">{{ e.texto }}</a>.
+              }
+            </dd>
+          </div>
+        </dl>
       }
-      @case ('privacidad') {
-        <p>
-          Esta política explica qué datos personales tratamos, para qué y con qué derechos, conforme al Reglamento (UE) 2016/679
-          (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).
-        </p>
-        <h2>Responsable</h2>
-        <p>
-          LA ACCIÓN, proyecto editorial independiente y sin ánimo de lucro, promovido por sus editores, {{ editors }}. Contacto:
-          <a href="mailto:contacto@laaccion.com">contacto@laaccion.com</a>.
-        </p>
-        <h2>Qué datos tratamos y para qué</h2>
-        <table role="table">
-          <thead role="rowgroup">
-            <tr role="row"><th scope="col" role="columnheader">Actividad</th><th scope="col" role="columnheader">Datos</th><th scope="col" role="columnheader">Finalidad y base legal</th><th scope="col" role="columnheader">Conservación</th></tr>
-          </thead>
-          <tbody role="rowgroup">
-            <tr role="row">
-              <th scope="row" role="rowheader">Lectura del sitio</th>
-              <td role="cell" data-columna="Datos">Datos técnicos de la conexión (IP, navegador) en los registros del servidor</td>
-              <td role="cell" data-columna="Finalidad y base legal">Seguridad y funcionamiento del servicio. Interés legítimo (art. 6.1.f RGPD)</td>
-              <td role="cell" data-columna="Conservación">Hasta 90 días, que es lo que guarda sus registros Railway, nuestro alojamiento</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Votar en una encuesta</th>
-              <td role="cell" data-columna="Datos">
-                Una huella cifrada e irreversible (HMAC) calculada a partir de tu IP. La IP en claro no se guarda, y la huella no se
-                guarda junto a la opción que eliges: nadie, tampoco la redacción, puede saber qué has votado.
-              </td>
-              <td role="cell" data-columna="Finalidad y base legal">Impedir votos duplicados. Interés legítimo</td>
-              <td role="cell" data-columna="Conservación">Hasta que se cierra la encuesta; entonces se borra y solo queda el recuento</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Escribirnos</th>
-              <td role="cell" data-columna="Datos">Tu dirección de correo y lo que nos cuentes</td>
-              <td role="cell" data-columna="Finalidad y base legal">Responderte y, si nos lo pides, avisarte de las próximas salidas a la calle. Tu consentimiento al escribirnos</td>
-              <td role="cell" data-columna="Conservación">El tiempo necesario para atender tu mensaje, o hasta que nos pidas que lo borremos</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Salir en nuestros vídeos de calle</th>
-              <td role="cell" data-columna="Datos">Imagen, voz y las opiniones que expreses, incluidas las políticas</td>
-              <td role="cell" data-columna="Finalidad y base legal">
-                Elaborar y difundir vídeos divulgativos en la web y en redes. Consentimiento explícito y por escrito (arts. 6.1.a y 9.2.a
-                RGPD), que puedes retirar cuando quieras
-              </td>
-              <td role="cell" data-columna="Conservación">Mientras el vídeo esté publicado o hasta que retires el consentimiento</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Verificación anti-bots</th>
-              <td role="cell" data-columna="Datos">Datos técnicos que analiza Cloudflare Turnstile al votar</td>
-              <td role="cell" data-columna="Finalidad y base legal">Evitar votos automatizados. Interés legítimo</td>
-              <td role="cell" data-columna="Conservación">Según la política de Cloudflare</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Redacción (panel editorial)</th>
-              <td role="cell" data-columna="Datos">Nombre, correo y registro de acciones de las personas con cuenta de editor</td>
-              <td role="cell" data-columna="Finalidad y base legal">Gestionar la publicación. Relación con la redacción</td>
-              <td role="cell" data-columna="Conservación">Mientras la cuenta esté activa</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>No vendemos datos, no hacemos perfiles publicitarios y no usamos herramientas de analítica de terceros.</p>
-        <h2>Encargados y transferencias</h2>
-        <p>
-          Usamos proveedores de alojamiento y almacenamiento (Railway), de DNS y verificación anti-bots (Cloudflare) y de correo
-          (IONOS), con las garantías que exige el RGPD para las transferencias internacionales (cláusulas contractuales tipo o marco de privacidad de
-          datos UE-EE. UU.).
-        </p>
-        <h2>Vídeos incrustados</h2>
-        <p>
-          Los vídeos de YouTube, TikTok, Instagram o Vimeo no se cargan hasta que pulsas «Cargar vídeo». A partir de ese momento se
-          aplica la política de privacidad de cada plataforma.
-        </p>
-        <h2>Tus derechos</h2>
-        <p>
-          Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a
-          <a href="mailto:contacto@laaccion.com">contacto@laaccion.com</a>. Si nos diste permiso para algo, como salir en un vídeo,
-          puedes retirarlo cuando quieras por el mismo camino. Si crees que no hemos atendido bien tu solicitud, puedes reclamar ante la Agencia Española de
-          Protección de Datos (aepd.es).
-        </p>
-      }
-      @case ('cookies') {
-        <p>
-          LA ACCIÓN no usa cookies de publicidad ni de analítica. Solo usa cookies técnicas, imprescindibles para que el sitio
-          funcione, que según el artículo 22.2 de la LSSI-CE no requieren consentimiento. Por eso no verás un banner de cookies.
-        </p>
-        <h2>Cookies que usamos</h2>
-        <table role="table">
-          <thead role="rowgroup">
-            <tr role="row"><th scope="col" role="columnheader">Nombre</th><th scope="col" role="columnheader">Para qué</th><th scope="col" role="columnheader">Duración</th></tr>
-          </thead>
-          <tbody role="rowgroup">
-            <tr role="row">
-              <th scope="row" role="rowheader">XSRF-TOKEN</th>
-              <td role="cell" data-columna="Para qué">Protección contra falsificación de peticiones (CSRF) al votar o al usar el panel editorial</td>
-              <td role="cell" data-columna="Duración">Sesión</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">LAACCION_SESSION</th>
-              <td role="cell" data-columna="Para qué">Mantener iniciada la sesión de las personas de la redacción en el panel editorial</td>
-              <td role="cell" data-columna="Duración">Sesión</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          También guardamos en tu navegador (almacenamiento local, no cookie) la lista de encuestas en las que ya has votado, solo
-          para mostrarte los resultados. Puedes borrarla desde la configuración de tu navegador.
-        </p>
-        <h2>Contenido de terceros</h2>
-        <p>
-          Los vídeos incrustados no se cargan hasta que lo pides. Al cargarlos, la plataforma correspondiente (YouTube, TikTok,
-          Instagram o Vimeo) puede instalar sus propias cookies. La verificación anti-bots de las encuestas (Cloudflare Turnstile)
-          no instala cookies, según su proveedor.
-        </p>
-        <p>Más información en la <a routerLink="/privacidad">política de privacidad</a>.</p>
-      }
-    }
-  </div>
-  <p class="updated">Última actualización: diciembre de 2026.</p>
-</article>
+      <p>En ningún caso hacemos perfiles tuyos ni dejamos que un programa decida algo sobre ti.</p>
+
+      <h2 id="proveedores">Quién más los ve</h2>
+      <p>Para que todo esto funcione usamos estos servicios, y cada uno ve solo lo que necesita:</p>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Servicio</th>
+            <th scope="col" role="columnheader">Qué hace</th>
+            <th scope="col" role="columnheader">Qué ve</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th scope="row" role="rowheader">Railway</th>
+            <td role="cell" data-columna="Qué hace">Aloja la web, la base de datos y las imágenes</td>
+            <td role="cell" data-columna="Qué ve">Los registros técnicos de las visitas y lo que hay en la base de datos</td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Cloudflare</th>
+            <td role="cell" data-columna="Qué hace">Gestiona el dominio y comprueba que no vota un robot, con Turnstile</td>
+            <td role="cell" data-columna="Qué ve">
+              Los datos técnicos de tu conexión cuando votas. También los usa por su cuenta para mejorar Turnstile, y de eso responde ella
+              (<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">su política</a>)
+            </td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">IONOS y Google (Gmail)</th>
+            <td role="cell" data-columna="Qué hace">Reciben nuestro correo</td>
+            <td role="cell" data-columna="Qué ve">Los mensajes que nos mandas</td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Asistentes de inteligencia artificial</th>
+            <td role="cell" data-columna="Qué hace">Nos ayudan a comprobar datos y a corregir textos</td>
+            <td role="cell" data-columna="Qué ve">El texto que nos mandas para publicar, si lo repasamos con ellos</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Algunas de estas empresas son de Estados Unidos. Cuando tus datos salen de la Unión Europea, lo hacen con las garantías que pide
+        el RGPD: las cláusulas contractuales tipo de la Comisión Europea o el Marco de Privacidad de Datos UE-EE. UU. Aparte de ellas,
+        solo los daríamos si nos lo ordena un juez o nos obliga una ley.
+      </p>
+      <p>
+        Los vídeos de YouTube, TikTok, Instagram o Vimeo no se cargan hasta que pulsas «Cargar vídeo». Desde ese momento, esa plataforma
+        ve tu visita y se aplica su propia política.
+      </p>
+
+      <h2 id="derechos">Tus derechos y cómo pedirlos</h2>
+      <p>Pedirlos es gratis:</p>
+      <ul>
+        <li><strong>Acceso:</strong> saber qué datos tuyos tenemos.</li>
+        <li><strong>Rectificación:</strong> corregir los que estén mal.</li>
+        <li><strong>Supresión:</strong> que los borremos.</li>
+        <li><strong>Oposición y limitación:</strong> que dejemos de usarlos, o que los dejemos en pausa.</li>
+        <li><strong>Portabilidad:</strong> llevártelos en un archivo.</li>
+        <li><strong>Retirar tu permiso</strong> cuando quieras, si nos lo diste. No afecta a lo que ya hicimos con él.</li>
+      </ul>
+      <p>
+        Escríbenos diciendo qué quieres y de qué datos hablas: un correo, un texto, un vídeo. No hace falta que mandes el DNI; solo te
+        pediremos algo más si tenemos dudas razonables de que eres tú. Te contestamos en un mes. Si el caso es complicado, la ley permite
+        alargarlo otros dos, y te lo diríamos antes.
+      </p>
+      <p><a class="btn" routerLink="/contacto" fragment="datos">Pedir algo sobre mis datos</a></p>
+      <p>Lo único que no podemos enseñarte ni borrar es tu voto en una encuesta: ni nosotros sabemos cuál es.</p>
+      <p>
+        Si crees que no te hemos atendido bien, puedes reclamar ante la
+        <a href="https://www.aepd.es/derechos-y-deberes/conoce-tus-derechos" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.
+      </p>
+
+      <h2 id="seguridad">Cómo los protegemos</h2>
+      <ul>
+        <li>Toda la web va cifrada (HTTPS).</li>
+        <li>En la base de datos no hay ninguna IP de los lectores.</li>
+        <li>Al panel solo entran los editores. Sus contraseñas se guardan cifradas y hay un límite de intentos.</li>
+        <li>
+          Si hubiera una fuga de datos, avisaríamos a la Agencia Española de Protección de Datos en 72 horas. Si el riesgo para ti fuera
+          alto, también a ti.
+        </li>
+      </ul>
+
+      <h2 id="menores">Si eres menor</h2>
+      <p>
+        Para darnos tus datos por tu cuenta tienes que haber cumplido 14 años (artículo 7 de la Ley Orgánica 3/2018). Si tienes menos, que
+        nos escriba tu madre, tu padre o tu tutor. Para publicar un texto o salir en un vídeo, su permiso hace falta hasta los 18.
+      </p>
+
+      <h2 id="cambios">Si esto cambia</h2>
+      <p>
+        Lo diremos aquí, con la fecha. El 30 de diciembre de 2026 ordenamos la página por casos y añadimos los textos de los lectores, las
+        redes, las personas de las que hablamos y quién más ve los datos.
+      </p>
+      <p>Lo que guardamos en tu navegador está en la <a routerLink="/cookies">política de cookies</a>.</p>
+    </app-pagina-casa>
+  }
+
+  @case ('cookies') {
+    <app-pagina-casa
+      titulo="Política de cookies"
+      entradilla="Qué guarda LA ACCIÓN en tu navegador. Es poco, y puedes borrarlo desde aquí."
+      actualizada="30 de diciembre de 2026"
+      [partes]="partes"
+      [numerada]="true"
+    >
+      <app-guardado />
+
+      <h2 id="que-son">Qué es una cookie</h2>
+      <p>
+        Un dato pequeño que una web guarda en tu navegador para recordar algo. El almacenamiento local es parecido y la ley lo trata
+        igual, así que aquí contamos las dos cosas.
+      </p>
+
+      <h2 id="cuales">Qué guardamos</h2>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Nombre</th>
+            <th scope="col" role="columnheader">Para qué</th>
+            <th scope="col" role="columnheader">Cuánto dura</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th scope="row" role="rowheader">XSRF-TOKEN <small>Cookie técnica</small></th>
+            <td role="cell" data-columna="Para qué">Impide que otra web vote o publique en tu nombre. La recibe cualquiera que entre</td>
+            <td role="cell" data-columna="Cuánto dura">Hasta que cierras el navegador</td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">LAACCION_SESSION <small>Cookie técnica</small></th>
+            <td role="cell" data-columna="Para qué">Mantiene abierta la sesión de los editores en el panel. Si solo lees, no la recibes</td>
+            <td role="cell" data-columna="Cuánto dura">Hasta que cierran el navegador o pasan 8 horas sin usarlo</td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">laaccion.votos <small>Almacenamiento local</small></th>
+            <td role="cell" data-columna="Para qué">
+              Recuerda en qué encuestas has votado, para enseñarte el resultado. No guarda qué votaste
+            </td>
+            <td role="cell" data-columna="Cuánto dura">Hasta que la borres</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Son todas nuestras. Ninguna sirve para hacer publicidad ni para seguirte por otras webs.</p>
+
+      <h2 id="aviso">Por qué no ves un aviso de cookies</h2>
+      <p>
+        La ley obliga a pedir permiso para las cookies que no hacen falta para darte lo que pides (artículo 22.2 de la Ley 34/2002, LSSI).
+        Las nuestras son todas técnicas, así que no hay nada que aceptar ni que rechazar.
+      </p>
+
+      <h2 id="terceros">Vídeos y verificación de otros</h2>
+      <p>
+        Los vídeos de YouTube, TikTok, Instagram y Vimeo no se cargan hasta que pulsas «Cargar vídeo». Desde ese momento, esa plataforma
+        puede poner sus propias cookies.
+      </p>
+      <p>
+        Cuando votas, Cloudflare Turnstile comprueba que no eres un robot. Mira datos técnicos de tu conexión y puede usar
+        <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" target="_blank" rel="noopener">cookies propias</a>
+        que Cloudflare considera imprescindibles para eso.
+      </p>
+
+      <h2 id="borrar">Cómo borrarlas o bloquearlas</h2>
+      <p>Con el botón de arriba o desde tu navegador:</p>
+      <ul>
+        @for (n of navegadores; track n.nombre) {
+          <li><a [href]="n.ayuda" target="_blank" rel="noopener">{{ n.nombre }}</a></li>
+        }
+      </ul>
+      <p>Si las bloqueas, podrás leerlo todo, pero no votar en las encuestas.</p>
+
+      <h2 id="cambios">Si esto cambia</h2>
+      <p>
+        Lo diremos aquí. Si un día quisiéramos usar algo que no fuera imprescindible, como una herramienta de analítica, te pediríamos
+        permiso antes.
+      </p>
+      <p>El resto, en la <a routerLink="/privacidad">política de privacidad</a>.</p>
+    </app-pagina-casa>
+  }
+}

@@ -10,28 +10,8 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
 import { injectHttpStatus } from '../../core/util/http-status';
 import { LoadState, errorMessage, toLoadState } from '../../core/util/load-state';
 import { TurnstileService } from '../../core/util/turnstile.service';
+import { leeVotos, recuerdaVoto } from '../../core/util/votos';
 import { VideoFacade } from '../../shared/ui/video-facade';
-
-const VOTED_KEY = 'laaccion.votos';
-
-function readVoted(): number[] {
-  try {
-    const raw = globalThis.localStorage?.getItem(VOTED_KEY);
-    const list = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(list) ? list.filter((x): x is number => typeof x === 'number') : [];
-  } catch {
-    return [];
-  }
-}
-
-function rememberVote(id: number): void {
-  try {
-    const list = [...new Set([...readVoted(), id])].slice(-200);
-    globalThis.localStorage?.setItem(VOTED_KEY, JSON.stringify(list));
-  } catch {
-    // almacenamiento no disponible (modo privado, etc.): solo se pierde el recordatorio local
-  }
-}
 
 @Component({
   selector: 'app-poll-page',
@@ -117,7 +97,7 @@ export class PollPage {
   }
 
   private markVoted(id: number): void {
-    rememberVote(id);
+    recuerdaVoto(id);
     this.voted.set(true);
   }
 
@@ -152,7 +132,7 @@ export class PollPage {
       this.setStatus(503);
     } else if (s.status === 'ok') {
       const p = s.data;
-      this.voted.set(readVoted().includes(p.id));
+      this.voted.set(leeVotos().includes(p.id));
       this.seo.set({
         title: p.question,
         description: p.description || `Encuesta de LA ACCIÓN: ${p.question}`,

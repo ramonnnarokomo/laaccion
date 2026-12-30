@@ -1,125 +1,61 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
+import { ContentService } from '../../core/api/content.service';
+import { ArticleSummary } from '../../core/api/models';
 import { SITE_NAME, SeoService, absoluteUrl } from '../../core/seo/seo.service';
-import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizationNode } from '../../core/seo/site-data';
+import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, findEditor, organizationNode } from '../../core/seo/site-data';
+import { FechaPipe } from '../../core/util/fecha.pipe';
+import { TipografiaPipe } from '../../core/util/tipografia.pipe';
+import { headlineScale } from '../../shared/ui/headline-fit';
+
+/** Cuántos artículos de cada editor se enseñan. */
+const POR_EDITOR = 3;
 
 /**
- * Quiénes somos: qué es LA ACCIÓN, quién la hace y cómo contactar. Es la página que Google y los
- * buscadores con IA consultan para saber quién está detrás de un medio (la "E" de E-E-A-T).
- * Página estática: se genera en el build (prerender).
+ * Quiénes somos: qué es LA ACCIÓN, qué defiende, de qué vive y quién la hace. Es la página que Google y los buscadores con IA
+ * consultan para saber quién está detrás de un medio (la "E" de E-E-A-T).
+ * Se pinta en el servidor en cada visita: así lo último de cada editor está al día. Si la API falla, sale sin esa parte.
  */
 @Component({
   selector: 'app-about-page',
-  imports: [RouterLink],
+  imports: [RouterLink, FechaPipe, TipografiaPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    .about {
-      max-width: 700px;
-      margin: 0 auto;
-    }
-    .sections {
-      list-style: none;
-      padding: 0;
-      margin: 12px 0 0;
-      display: grid;
-      gap: 10px;
-      li {
-        margin: 0;
-      }
-      a {
-        font-weight: 600;
-      }
-    }
-    .editors {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
-    }
-    .editor {
-      border-top: 1px solid var(--ink);
-      padding-top: 12px;
-      scroll-margin-top: 24px;
-      h3 {
-        font-size: 25px;
-        line-height: 1.1;
-        margin: 0 0 6px;
-      }
-      p {
-        margin: 0;
-        font: 15px/1.5 var(--sans);
-        color: var(--stone);
-      }
-    }
-  `,
-  template: `
-    <article class="about">
-      <header class="page-head">
-        <h1>Quiénes somos</h1>
-      </header>
-
-      <div class="prose">
-        <p class="lead">
-          LA ACCIÓN es un periódico independiente y sin ánimo de lucro de pensamiento, cultura y democracia. Nace de una
-          convicción: la libertad política colectiva no puede darse por supuesta. Requiere conocimiento, comprensión de las
-          instituciones, conciencia crítica y capacidad ciudadana para intervenir en la vida política.
-        </p>
-
-        <h2>Qué hacemos</h2>
-        <p>
-          Estudiamos la realidad política y sus instituciones, explicamos sus conceptos y confrontamos argumentos para que cada
-          lector pueda formar su propio criterio. Nuestra línea editorial parte de una premisa: nunca ha existido una democracia
-          formal en España. La desarrollamos en nuestro <a routerLink="/texto-fundacional">texto fundacional</a>.
-        </p>
-
-        <h2>Secciones</h2>
-        <ul class="sections">
-          <li><a routerLink="/seccion/la-accion">La Acción</a>: ideas y actualidad.</li>
-          <li><a routerLink="/seccion/la-monada">La Mónada</a>: ideas diarias.</li>
-          <li><a routerLink="/seccion/la-asociacion">La Asociación</a>: cultura y sociedad.</li>
-          <li><a routerLink="/seccion/la-comunidad">La Comunidad</a>: participación.</li>
-          <li><a routerLink="/encuestas">Encuestas</a>: preguntas abiertas a los lectores. El voto es anónimo.</li>
-          <li><a routerLink="/tablon">El Tablón</a>: convocatorias, encuentros, lecturas y propuestas.</li>
-        </ul>
-
-        <h2>Cómo trabajamos</h2>
-        <p>
-          Cada texto va firmado por su autor y con su fecha de publicación. Seguimos los criterios de redacción del texto
-          fundacional: fundamentar cada análisis, distinguir los hechos de las interpretaciones y de las posiciones editoriales,
-          contextualizar y argumentar sin sustituir el razonamiento por consignas.
-        </p>
-        <p>
-          Los artículos firmados por LA ACCIÓN los prepara una inteligencia artificial a partir de las fuentes que se citan al
-          final, y después los revisa un editor. Si alguno tiene un error, <a routerLink="/aviso-legal" fragment="rectificaciones">dínoslo</a>.
-        </p>
-
-        <h2 id="editores">Editores</h2>
-        <div class="editors">
-          @for (e of editors; track e.id) {
-            <section class="editor" [id]="e.id">
-              <h3>{{ e.name }}</h3>
-              <p>{{ e.role }}</p>
-            </section>
-          }
-        </div>
-
-        <h2>Contacto</h2>
-        <p>
-          Escríbenos a <a [href]="'mailto:' + email">{{ email }}</a>. Los datos del titular están en el
-          <a routerLink="/aviso-legal">aviso legal</a>.
-        </p>
-      </div>
-    </article>
-  `,
+  styleUrl: './about-page.scss',
+  templateUrl: './about-page.html',
 })
 export class AboutPage {
   protected readonly editors = EDITORS;
   protected readonly email = CONTACT_EMAIL;
+  protected readonly escala = headlineScale;
+
+  protected readonly secciones = [
+    { nombre: 'La Acción', ruta: '/seccion/la-accion', que: 'La actualidad política y las ideas que hay detrás.' },
+    { nombre: 'La Mónada', ruta: '/seccion/la-monada', que: 'Ensayos, para leer con calma.' },
+    { nombre: 'La Asociación', ruta: '/seccion/la-asociacion', que: 'Cultura y sociedad, con datos.' },
+    { nombre: 'La Comunidad', ruta: '/seccion/la-comunidad', que: 'Lo que escriben los lectores.' },
+    { nombre: 'Encuestas', ruta: '/encuestas', que: 'Preguntas abiertas. Votas sin registrarte y ves qué sale.' },
+    { nombre: 'El Tablón', ruta: '/tablon', que: 'Convocatorias, encuentros, lecturas y propuestas.' },
+  ];
+
+  private readonly articulos = toSignal(
+    inject(ContentService)
+      .articles({ size: 50 })
+      .pipe(
+        map((page) => page.content),
+        catchError(() => of<ArticleSummary[]>([])),
+      ),
+    { initialValue: [] },
+  );
+  protected readonly editores = computed(() =>
+    EDITORS.map((e) => ({ ...e, ultimos: this.articulos().filter((a) => findEditor(a.author) === e).slice(0, POR_EDITOR) })),
+  );
 
   constructor() {
     inject(SeoService).set({
       title: 'Quiénes somos',
-      description: `Qué es ${SITE_NAME}, quién la edita y cómo trabajamos: un periódico independiente de pensamiento, cultura y democracia.`,
+      description: `Qué es ${SITE_NAME}, qué defiende, de qué vive y quién la hace: un periódico independiente de pensamiento, cultura y democracia.`,
       path: '/quienes-somos',
       jsonLd: [
         {

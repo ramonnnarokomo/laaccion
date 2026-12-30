@@ -92,6 +92,22 @@ h1 {
     }
   }
 }
+/* Al acabar de leer es cuando más ganas hay de contestar. */
+.replica {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+  a {
+    color: var(--burgundy);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+}
 .related {
   margin-top: 56px;
   padding-top: 26px;

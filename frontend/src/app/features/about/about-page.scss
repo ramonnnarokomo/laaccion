@@ -1,0 +1,209 @@
+.arriba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 40px 76px;
+  align-items: start;
+}
+.prose {
+  font-size: 19px;
+  line-height: 1.6;
+  h2 {
+    margin: 44px 0 12px;
+    font-size: 32px;
+  }
+}
+.lema {
+  margin: 0 0 20px;
+  font: var(--peso-titular) clamp(34px, 3.9vw, 50px) / 1.04 var(--titulares);
+  letter-spacing: var(--letras-titular);
+  word-spacing: var(--palabras-titular);
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------ La mancheta */
+
+/* Marco de doble filete, como los recuadros de imprenta. */
+.mancheta {
+  position: sticky;
+  top: calc(var(--alto-fija) + 28px);
+  margin: 4px;
+  padding: 26px 26px 14px;
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  h2 {
+    margin: 0;
+    font-size: 38px;
+    line-height: 1;
+    text-align: center;
+  }
+  > p {
+    margin: 8px 0 18px;
+    font: italic 16px/1.4 var(--serif);
+    color: var(--stone);
+    text-align: center;
+    text-wrap: balance;
+  }
+  dl {
+    margin: 0;
+    font: 15px/1.45 var(--sans);
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    color: var(--stone);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  a {
+    color: var(--burgundy);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+.editor-corto {
+  display: block;
+  & + & {
+    margin-top: 3px;
+  }
+}
+
+/* ------------------------------------------------------------ Los editores */
+
+.titulo-bloque {
+  margin-top: 58px;
+}
+.editores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 38px 44px;
+}
+.editor {
+  scroll-margin-top: calc(var(--alto-fija) + 16px);
+  h3 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    line-height: 1.08;
+  }
+  h4 {
+    margin: 18px 0 0;
+    padding-bottom: 6px;
+    font: 600 15px/1.4 var(--sans);
+    color: var(--stone);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  li a {
+    display: block;
+    font: var(--peso-titular) calc(21px * var(--escala, 1)) / 1.14 var(--titulares);
+    letter-spacing: var(--letras-titular);
+    word-spacing: var(--palabras-titular);
+    text-wrap: balance;
+    &:hover {
+      color: var(--burgundy);
+    }
+  }
+  time {
+    display: block;
+    margin-top: 4px;
+    font: 14px/1.4 var(--sans);
+    color: var(--stone);
+  }
+}
+.cargo {
+  margin: 0;
+  font: 16px/1.5 var(--sans);
+}
+
+/* ------------------------------------------------------------ Secciones y método */
+
+.abajo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 0 76px;
+  p {
+    margin: 0 0 12px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .segundo {
+    margin-top: 44px;
+  }
+}
+.secciones {
+  margin: 0;
+  > div {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 20px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    &:first-child {
+      padding-top: 0;
+    }
+  }
+  dt {
+    font: var(--peso-titular) 24px/1.1 var(--titulares);
+    letter-spacing: var(--letras-titular);
+    a:hover {
+      color: var(--burgundy);
+    }
+  }
+  dd {
+    margin: 0;
+    font: 16px/1.45 var(--sans);
+  }
+}
+
+@media (max-width: 960px) {
+  .arriba,
+  .abajo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mancheta {
+    position: static;
+    max-width: 460px;
+  }
+}
+@media (max-width: 620px) {
+  .prose {
+    font-size: 18px;
+    h2 {
+      font-size: 27px;
+    }
+  }
+  .mancheta {
+    padding-inline: 20px;
+    dl > div {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+  }
+  .titulo-bloque {
+    margin-top: 46px;
+  }
+  .secciones > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 345px) {
+  .mancheta dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

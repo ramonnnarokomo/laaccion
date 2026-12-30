@@ -5,7 +5,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { CONTACT_EMAIL, EDITORS } from '../../core/seo/site-data';
+import { EDITORS } from '../../core/seo/site-data';
 import { formatFecha } from '../../core/util/fecha.pipe';
 import { Redes } from '../ui/redes';
 import { MenuLateral } from './menu-lateral';
@@ -111,7 +111,7 @@ const srcset = (nombre: string, anchos: number[], svg: number) =>
             <img src="/img/logo-letras.svg" [attr.srcset]="logoPie" sizes="(min-width: 1024px) and (pointer: fine) 148px, 170px" width="1318" height="240" alt="LA ACCIÓN" loading="lazy" />
           </a>
           <p>
-            Periódico independiente y sin ánimo de lucro. Lo editan
+            Periódico independiente y sin ánimo de lucro. Editado por
             <a routerLink="/quienes-somos" fragment="editores">{{ editors }}</a>.
           </p>
           <p>© {{ year }} LA ACCIÓN</p>
@@ -121,14 +121,16 @@ const srcset = (nombre: string, anchos: number[], svg: number) =>
             <a [routerLink]="item.link">{{ item.label }}</a>
           }
         </nav>
-        <nav aria-label="Información legal">
+        <nav aria-label="Sobre LA ACCIÓN">
           <a routerLink="/quienes-somos">Quiénes somos</a>
+          <a routerLink="/como-trabajamos">Cómo trabajamos</a>
           <a routerLink="/aviso-legal">Aviso legal</a>
           <a routerLink="/privacidad">Privacidad</a>
           <a routerLink="/cookies">Cookies</a>
         </nav>
         <nav aria-label="Contacto y redes">
-          <a [href]="'mailto:' + email">Escríbenos</a>
+          <a routerLink="/seccion/la-comunidad" fragment="escribe">Publica tu texto</a>
+          <a routerLink="/contacto">Escríbenos</a>
           <a href="/rss.xml">RSS</a>
           <app-redes />
         </nav>
@@ -171,7 +173,6 @@ export class PublicLayout {
 
   /** «Alberto Marín Burguillo, … y …»: en el pie de todas las páginas, para lectores y buscadores. */
   protected readonly editors = new Intl.ListFormat('es', { type: 'conjunction' }).format(EDITORS.map((e) => e.name));
-  protected readonly email = CONTACT_EMAIL;
 
   protected readonly nav: NavItem[] = [
     { label: 'La Acción', link: '/seccion/la-accion' },

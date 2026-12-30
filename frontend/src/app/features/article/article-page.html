@@ -85,6 +85,11 @@
             <a [href]="l.href" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
           }
         </div>
+        <p class="replica">
+          ¿Lo ves de otra manera?
+          <a routerLink="/seccion/la-comunidad" fragment="escribe" [state]="{ respuesta: a.title }">Escríbelo para La Comunidad</a>.
+          ¿Hay algo mal? <a routerLink="/contacto" fragment="error" [queryParams]="{ articulo: a.slug }">Avísanos</a>.
+        </p>
       </footer>
     </article>
 

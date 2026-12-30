@@ -10,6 +10,7 @@ import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { toLoadState } from '../../core/util/load-state';
 import { headlineLines, headlineScale, longestWordEm } from '../../shared/ui/headline-fit';
 import { EncuestaAbierta } from '../../shared/ui/encuesta-abierta';
+import { EscribeTu } from '../../shared/ui/escribe-tu';
 import { StoryCard } from '../../shared/ui/story-card';
 
 /** Artículos de la portada. Los que vienen detrás son los candidatos a acompañar al que abre. */
@@ -50,7 +51,7 @@ function elegirExtras(lead: ArticleSummary, resto: ArticleSummary[]): ArticleSum
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FechaPipe, TipografiaPipe, StoryCard, EncuestaAbierta],
+  imports: [RouterLink, FechaPipe, TipografiaPipe, StoryCard, EncuestaAbierta, EscribeTu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './home.scss',
   templateUrl: './home.html',

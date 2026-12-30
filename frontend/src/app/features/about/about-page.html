@@ -1,0 +1,126 @@
+<article class="quienes">
+  <header class="page-head">
+    <h1>Quiénes somos</h1>
+  </header>
+
+  <div class="arriba">
+    <div class="prose">
+      <p class="lema">Somos un periódico para pensar, preguntar y actuar.</p>
+      <p>
+        LA ACCIÓN empezó el 20 de noviembre de 2026, nueve días antes de unas elecciones generales. El primer día publicamos cuatro
+        artículos. Uno se titulaba
+        <a routerLink="/articulo/el-29n-no-vas-a-elegir-a-nadie">«El 29N no vas a elegir a nadie»</a>; otro,
+        <a routerLink="/articulo/salimos-a-la-calle-a-preguntar">«Salimos a la calle a preguntar»</a>.
+      </p>
+      <p>
+        Nace de una convicción: la libertad política colectiva no puede darse por supuesta. Requiere conocimiento, comprensión de las
+        instituciones, conciencia crítica y capacidad ciudadana para intervenir en la vida política.
+      </p>
+
+      <h2 id="defendemos">Qué defendemos</h2>
+      <p>
+        Que España tenga, por primera vez en su historia, una democracia formal. Eso quiere decir tres cosas:
+      </p>
+      <ul>
+        <li><strong>Diputados que respondan ante ti:</strong> uno por distrito, elegido por su nombre y al que sus electores puedan echar.</li>
+        <li><strong>Poderes separados desde el voto:</strong> que a quien gobierna y a quien hace las leyes se les elija por separado.</li>
+        <li><strong>Una justicia independiente:</strong> con el nombramiento de los jueces fuera del alcance de los partidos.</li>
+      </ul>
+      <p>
+        El pensamiento que hay detrás está en nuestro <a routerLink="/texto-fundacional">texto fundacional</a>. Y aquí hay sitio para quien lo
+        ve de otra manera: para leernos y para contestarnos.
+      </p>
+
+      <h2 id="dinero">De qué vive</h2>
+      <p>
+        De sus editores, que pagan de su bolsillo el dominio, el servidor y todo lo demás. Eso nos hace libres: podemos decir lo que
+        pensamos de cualquier partido, de cualquier empresa y de cualquier Gobierno. Y por eso LA ACCIÓN se lee entera, gratis y sin
+        anuncios. Si algún día entra otro dinero, contaremos aquí cuánto y de quién.
+      </p>
+    </div>
+
+    <!-- La mancheta: el recuadro donde los periódicos dicen quién los hace. -->
+    <aside class="mancheta" aria-labelledby="mancheta">
+      <h2 id="mancheta">LA ACCIÓN</h2>
+      <p>Periódico independiente de pensamiento, cultura y democracia</p>
+      <dl>
+        <div>
+          <dt>Desde</dt>
+          <dd>20 de noviembre de 2026</dd>
+        </div>
+        <div>
+          <dt>Editores</dt>
+          <dd>
+            @for (e of editors; track e.id) {
+              <span class="editor-corto">{{ e.name }}{{ e.founder ? ', cofundador' : '' }}</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Carácter</dt>
+          <dd>Independiente y sin ánimo de lucro</dd>
+        </div>
+        <div>
+          <dt>Financiación</dt>
+          <dd>100&nbsp;% de sus editores</dd>
+        </div>
+        <div>
+          <dt>Acceso</dt>
+          <dd>Libre y gratis</dd>
+        </div>
+        <div>
+          <dt>Correo</dt>
+          <dd><a routerLink="/contacto">{{ email }}</a></dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+
+  <section aria-labelledby="editores">
+    <h2 id="editores" class="titulo-bloque">Quién la hace</h2>
+    <div class="editores">
+      @for (e of editores(); track e.id) {
+        <section class="editor" [id]="e.id" [attr.aria-labelledby]="e.id + '-nombre'">
+          <h3 [id]="e.id + '-nombre'">{{ e.name }}</h3>
+          <p class="cargo">{{ e.role }}</p>
+          @if (e.ultimos.length) {
+            <h4>Lo último que ha escrito</h4>
+            <ul>
+              @for (a of e.ultimos; track a.slug) {
+                <li>
+                  <a [routerLink]="['/articulo', a.slug]" [style.--escala]="escala(a.title)">{{ a.title | tipografia }}</a>
+                  <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </div>
+  </section>
+
+  <div class="abajo">
+    <section aria-labelledby="secciones">
+      <h2 id="secciones" class="titulo-bloque">Qué vas a encontrar</h2>
+      <dl class="secciones">
+        @for (s of secciones; track s.ruta) {
+          <div>
+            <dt><a [routerLink]="s.ruta">{{ s.nombre }}</a></dt>
+            <dd>{{ s.que }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+    <section aria-labelledby="metodo">
+      <h2 id="metodo" class="titulo-bloque">Cómo trabajamos</h2>
+      <p>
+        Cada dato con su fuente y cada opinión con su firma. Contamos cómo se hace un artículo, qué parte hace la inteligencia artificial,
+        cómo se comprueba y cómo corregimos.
+      </p>
+      <a class="read-link" routerLink="/como-trabajamos">Las normas, paso a paso</a>
+      <h2 class="titulo-bloque segundo">Entra tú también</h2>
+      <p>Mándanos un texto, vota, cuelga una convocatoria, sal a preguntar con nosotros o dinos en qué nos hemos equivocado.</p>
+      <a class="btn btn--primary" routerLink="/contacto">Escríbenos</a>
+    </section>
+  </div>
+</article>

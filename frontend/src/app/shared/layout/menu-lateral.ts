@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CONTACT_EMAIL } from '../../core/seo/site-data';
 import { Redes } from '../ui/redes';
 import { RatoLectura } from './rato-lectura';
 import { TemasMenu } from './temas-menu';
@@ -134,10 +133,10 @@ interface Seccion {
         padding: 6px 0;
       }
     }
-    /* Dos columnas que se leen de arriba abajo: el periódico a la izquierda, cómo encontrarnos a la derecha. */
+    /* Dos columnas que se leen de arriba abajo: el periódico a la izquierda, lo legal a la derecha. */
     .doble {
       display: grid;
-      grid-template: repeat(3, auto) / 1fr 1fr;
+      grid-template: repeat(4, auto) / 1fr 1fr;
       grid-auto-flow: column;
     }
     a:hover,
@@ -179,11 +178,12 @@ interface Seccion {
         <nav aria-label="El periódico">
           <ul class="paginas doble">
             <li><a routerLink="/quienes-somos" (click)="cerrar()">Quiénes somos</a></li>
+            <li><a routerLink="/como-trabajamos" (click)="cerrar()">Cómo trabajamos</a></li>
+            <li><a routerLink="/contacto" (click)="cerrar()">Escríbenos</a></li>
+            <li><a href="/rss.xml">RSS</a></li>
             <li><a routerLink="/aviso-legal" (click)="cerrar()">Aviso legal</a></li>
             <li><a routerLink="/privacidad" (click)="cerrar()">Privacidad</a></li>
             <li><a routerLink="/cookies" (click)="cerrar()">Cookies</a></li>
-            <li><a href="/rss.xml">RSS</a></li>
-            <li><a [href]="'mailto:' + email">Escríbenos</a></li>
           </ul>
           <app-redes />
         </nav>
@@ -193,13 +193,12 @@ interface Seccion {
 })
 export class MenuLateral {
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
-  protected readonly email = CONTACT_EMAIL;
 
   protected readonly secciones: readonly Seccion[] = [
     { nombre: 'La Acción', enlace: '/seccion/la-accion', que: 'Ideas y actualidad' },
-    { nombre: 'La Mónada', enlace: '/seccion/la-monada', que: 'Ideas diarias' },
+    { nombre: 'La Mónada', enlace: '/seccion/la-monada', que: 'Ensayos' },
     { nombre: 'La Asociación', enlace: '/seccion/la-asociacion', que: 'Cultura y sociedad' },
-    { nombre: 'La Comunidad', enlace: '/seccion/la-comunidad', que: 'Participación' },
+    { nombre: 'La Comunidad', enlace: '/seccion/la-comunidad', que: 'La escribes tú' },
     { nombre: 'Encuestas', enlace: '/encuestas', que: 'Vota y mira qué sale' },
     { nombre: 'El Tablón', enlace: '/tablon', que: 'Convocatorias' },
     { nombre: 'Texto fundacional', enlace: '/texto-fundacional', que: 'Principios' },
