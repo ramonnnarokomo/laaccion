@@ -156,6 +156,11 @@ public class ArticleService {
                 // Accesibilidad (WCAG): la imagen destacada necesita texto alternativo.
                 throw new BadRequestException("La imagen destacada necesita un texto alternativo.");
             }
+            if (StringUtils.hasText(request.featuredImageCreditUrl())
+                    && !StringUtils.hasText(request.featuredImageCredit())) {
+                // Un enlace no dice quién hizo la foto: las licencias libres exigen el nombre y la licencia.
+                throw new BadRequestException("Además del enlace, escribe quién hizo la foto y con qué licencia.");
+            }
         }
 
         String cleanHtml = htmlSanitizer.sanitize(request.contentHtml());
@@ -167,6 +172,8 @@ public class ArticleService {
         article.setCategory(category);
         article.setFeaturedImage(image);
         article.setFeaturedImageAlt(image == null ? null : request.featuredImageAlt().trim());
+        article.setFeaturedImageCredit(image == null ? null : trimToNull(request.featuredImageCredit()));
+        article.setFeaturedImageCreditUrl(image == null ? null : trimToNull(request.featuredImageCreditUrl()));
         article.setByline(trimToNull(request.byline()));
         article.setFeatured(Boolean.TRUE.equals(request.featured()));
         article.setTags(tagService.resolve(request.tags()));

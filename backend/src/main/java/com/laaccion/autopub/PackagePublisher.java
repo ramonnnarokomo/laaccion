@@ -56,7 +56,7 @@ public class PackagePublisher {
         ImageResponse stored = imageService.store(image, author);
         ArticleRequest request = new ArticleRequest(pkg.title(), pkg.slug(), pkg.dek(), pkg.summary(),
                 composeHtml(pkg, properties.aiNotice()), ArticleStatus.PUBLISHED, null, category.getId(), pkg.tags(),
-                stored.id(), pkg.imageAlt(), properties.byline(), false);
+                stored.id(), pkg.imageAlt(), pkg.imageCredit(), pkg.imageCreditUrl(), properties.byline(), false);
         ArticleAdminResponse created = articleService.create(request, author);
 
         Instant now = clock.instant();

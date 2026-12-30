@@ -24,7 +24,7 @@
     @let a = s.data;
     <article class="article">
       <header class="article-head">
-        <h1 [style.--word-em]="wordEm(a.title)">{{ a.title | tipografia }}</h1>
+        <h1 [style.--word-em]="wordEm(a.title)" [style.--escala]="escala(a.title)">{{ a.title | tipografia }}</h1>
         @if (a.dek) {
           <p class="dek">{{ a.dek | tipografia }}</p>
         }
@@ -38,7 +38,7 @@
             }
           </span>
           <a class="en-seccion" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a
-          >, <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time
+          >, <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha: 'completa' }}</time
           >, <span class="nobr">{{ a.readingMinutes }} min de lectura</span>
         </div>
       </header>
@@ -53,8 +53,13 @@
             fetchpriority="high"
             decoding="async"
           />
-          @if (a.imageAlt) {
-            <figcaption>{{ a.imageAlt }}</figcaption>
+          @if (a.imageAlt || a.imageCredit) {
+            <figcaption>
+              {{ a.imageAlt }}
+              @if (a.imageCredit) {
+                <app-credito-foto [credito]="a.imageCredit" [url]="a.imageCreditUrl" />
+              }
+            </figcaption>
           }
         </figure>
       }
@@ -72,7 +77,7 @@
           </ul>
         }
         @if (a.updatedAt && a.updatedAt.slice(0, 16) !== a.publishedAt.slice(0, 16)) {
-          <p class="byline">Actualizado el <time [attr.datetime]="a.updatedAt">{{ a.updatedAt | fecha: 'hora' }}</time></p>
+          <p class="byline">Actualizado el <time [attr.datetime]="a.updatedAt">{{ a.updatedAt | fecha: 'completa' }}</time></p>
         }
         <div class="share">
           <span class="byline">Compartir</span>

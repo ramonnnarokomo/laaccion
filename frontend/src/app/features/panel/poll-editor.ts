@@ -45,7 +45,7 @@ export function isPollVideo(url: string): boolean {
           <textarea formControlName="description" rows="3" maxlength="1000"></textarea>
           <app-field-error [message]="err('description')" /></label>
         <label class="field"><span>Vídeo <small>(enlace de YouTube, TikTok o Instagram)</small></span>
-          <input type="url" formControlName="videoUrl" maxlength="500" placeholder="https://www.tiktok.com/@laaccion/video/…" />
+          <input type="url" formControlName="videoUrl" maxlength="500" placeholder="https://www.tiktok.com/@laaccion_esp/video/…" />
           <app-field-error [message]="err('videoUrl')" /></label>
         <label class="field"><span>Cierre automático <small>(opcional)</small></span>
           <input type="datetime-local" formControlName="closesAt" />

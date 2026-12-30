@@ -20,7 +20,7 @@ describe('menú de las tres rayas', () => {
   it('lleva a todas las secciones y a las páginas del periódico', async () => {
     const { panel } = await monta();
     const enlaces = [...panel.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const ruta of ['/seccion/la-accion', '/seccion/la-monada', '/seccion/la-asociacion', '/seccion/la-comunidad', '/encuestas', '/tablon', '/texto-fundacional', '/quienes-somos', '/aviso-legal', '/privacidad', '/cookies']) {
+    for (const ruta of ['/seccion/la-accion', '/seccion/la-monada', '/seccion/la-asociacion', '/seccion/la-comunidad', '/encuestas', '/tablon', '/texto-fundacional', '/quienes-somos', '/aviso-legal', '/privacidad', '/cookies', 'https://www.instagram.com/la_accion_esp/', 'https://www.tiktok.com/@laaccion_esp', 'https://www.youtube.com/@laaccion_esp']) {
       expect(enlaces).toContain(ruta);
     }
   });

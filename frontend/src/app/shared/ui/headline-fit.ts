@@ -1,22 +1,22 @@
 /**
- * Anchos de carácter (en em) de Ibarra Real Nova en negrita, la letra de los titulares. Sirven para estimar
+ * Anchos de carácter (en em) de Ibarra Real Nova en el grosor de los titulares (--peso-titular, 840). Sirven para estimar
  * cuánto ocupa la palabra más larga de un titular y bajar el tamaño de letra lo justo para que
  * quepa en su columna, ya en el HTML del servidor (sin saltos al cargar).
  */
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const UPPER_EM = [
-  0.769, 0.715, 0.739, 0.785, 0.67, 0.647, 0.796, 0.876, 0.41, 0.444, 0.769, 0.701, 0.992, 0.831, 0.796, 0.658, 0.799,
-  0.792, 0.583, 0.704, 0.765, 0.78, 1.142, 0.797, 0.748, 0.666,
+  0.772, 0.724, 0.741, 0.776, 0.663, 0.648, 0.791, 0.895, 0.405, 0.457, 0.755, 0.7, 1.007, 0.819, 0.793, 0.652, 0.797,
+  0.8, 0.591, 0.709, 0.752, 0.789, 1.148, 0.803, 0.765, 0.665,
 ];
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
 const LOWER_EM = [
-  0.485, 0.558, 0.453, 0.565, 0.458, 0.356, 0.528, 0.57, 0.28, 0.268, 0.579, 0.28, 0.829, 0.57, 0.501, 0.558, 0.558,
-  0.432, 0.411, 0.358, 0.575, 0.522, 0.759, 0.512, 0.521, 0.425,
+  0.494, 0.564, 0.457, 0.57, 0.462, 0.373, 0.546, 0.587, 0.289, 0.273, 0.606, 0.284, 0.848, 0.588, 0.497, 0.566,
+  0.566, 0.47, 0.433, 0.372, 0.598, 0.546, 0.781, 0.522, 0.548, 0.434,
 ];
 const OTHER_EM: Record<string, number> = {
-  '“': 0.507, '”': 0.507, '"': 0.492, "'": 0.285, '‘': 0.285, '’': 0.285, '«': 0.381, '»': 0.381, '?': 0.383, '¿': 0.383,
-  '!': 0.249, '¡': 0.249, '.': 0.285, ',': 0.285, ':': 0.285, ';': 0.285, '-': 0.285, '–': 0.57, '—': 1.14,
-  '(': 0.299, ')': 0.299, '%': 0.671, '/': 0.446,
+  '“': 0.532, '”': 0.532, '"': 0.526, "'": 0.294, '‘': 0.294, '’': 0.294, '«': 0.389, '»': 0.389, '?': 0.392, '¿': 0.392,
+  '!': 0.265, '¡': 0.265, '.': 0.294, ',': 0.294, ':': 0.294, ';': 0.294, '-': 0.294, '–': 0.589, '—': 1.177,
+  '(': 0.298, ')': 0.298, '%': 0.691, '/': 0.445,
 };
 /** Un poco de margen, por si el navegador tiene que tirar de la letra de respaldo. */
 const SAFETY = 1.05;
@@ -45,4 +45,13 @@ export function longestWordEm(title: string): number {
     max = Math.max(max, em);
   }
   return Math.ceil(max * 100) / 100;
+}
+
+/**
+ * Un titular escrito entero en mayúsculas ocupa y pesa mucho más que uno normal, y parecería el más importante
+ * de la página: se pinta algo más pequeño. En el CSS: font-size: calc(<tamaño normal> * var(--escala)).
+ */
+export function headlineScale(title: string): number {
+  const letters = title.replace(/[^\p{L}]/gu, '');
+  return letters.length > 6 && letters === letters.toUpperCase() ? 0.82 : 1;
 }

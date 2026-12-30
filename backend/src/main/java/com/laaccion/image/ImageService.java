@@ -131,12 +131,20 @@ public class ImageService {
 
     /**
      * Lee ancho y alto de la cabecera (sin descodificar la imagen entera) y rechaza ficheros
-     * corruptos o de dimensiones desproporcionadas. Java no trae lector de WebP ni AVIF: para
-     * esos formatos se devuelve {@code null} y solo cuenta la comprobación de tipo y tamaño.
+     * corruptos o de dimensiones desproporcionadas. Java no trae lector de WebP ni de AVIF: el tamaño del
+     * WebP se saca de su cabecera (ver {@link WebpSize}); para AVIF se devuelve {@code null} y solo cuenta la
+     * comprobación de tipo y peso.
      */
     private int[] readDimensions(byte[] data, ImageType type) {
-        if (type == ImageType.WEBP || type == ImageType.AVIF) {
+        if (type == ImageType.AVIF) {
             return null;
+        }
+        if (type == ImageType.WEBP) {
+            int[] size = WebpSize.read(data);
+            if (size != null) {
+                requireReasonable(size[0], size[1]);
+            }
+            return size;
         }
         try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
@@ -148,16 +156,20 @@ public class ImageService {
                 reader.setInput(input, true, true);
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
-                int max = properties.images().maxDimension();
-                if (width <= 0 || height <= 0 || width > max || height > max) {
-                    throw new BadRequestException("La imagen es demasiado grande: máximo " + max + " px por lado.");
-                }
+                requireReasonable(width, height);
                 return new int[] {width, height};
             } finally {
                 reader.dispose();
             }
         } catch (IOException ex) {
             throw new BadRequestException("La imagen está dañada o no es válida.");
+        }
+    }
+
+    private void requireReasonable(int width, int height) {
+        int max = properties.images().maxDimension();
+        if (width <= 0 || height <= 0 || width > max || height > max) {
+            throw new BadRequestException("La imagen es demasiado grande: máximo " + max + " px por lado.");
         }
     }
 }

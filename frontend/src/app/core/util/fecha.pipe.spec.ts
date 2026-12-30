@@ -8,6 +8,12 @@ describe('formatFecha', () => {
     expect(formatFecha('2026-07-01T10:05:00Z', 'hora')).toBe('01/07/2026, 12:05');
   });
 
+  it('pone la hora detrás del día, siempre igual en todos los navegadores', () => {
+    expect(formatFecha('2026-12-28T06:14:00Z', 'completa')).toBe('28 de diciembre de 2026, 07:14');
+    // Medianoche es 00:05, no 24:05.
+    expect(formatFecha('2026-12-31T23:05:00Z', 'completa')).toBe('1 de enero de 2027, 00:05');
+  });
+
   it('no cambia de día las fechas sin hora', () => {
     expect(formatFecha('2026-11-26', 'dia')).toBe('jueves, 26 de noviembre');
   });

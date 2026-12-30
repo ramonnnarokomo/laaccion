@@ -8,7 +8,7 @@ import { organizationNode, websiteNode } from '../../core/seo/site-data';
 import { FechaPipe } from '../../core/util/fecha.pipe';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { toLoadState } from '../../core/util/load-state';
-import { longestWordEm } from '../../shared/ui/headline-fit';
+import { headlineScale, longestWordEm } from '../../shared/ui/headline-fit';
 import { EncuestaAbierta } from '../../shared/ui/encuesta-abierta';
 import { StoryCard } from '../../shared/ui/story-card';
 
@@ -23,6 +23,7 @@ export class Home {
   private readonly content = inject(ContentService);
   private readonly seo = inject(SeoService);
   protected readonly wordEm = longestWordEm;
+  protected readonly escala = headlineScale;
 
   constructor() {
     this.seo.set({

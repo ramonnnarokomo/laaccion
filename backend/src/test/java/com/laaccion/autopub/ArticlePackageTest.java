@@ -25,6 +25,28 @@ class ArticlePackageTest {
     }
 
     @Test
+    void laFotoTraeAutorLicenciaYEnlaceYVanSiempreJuntos() {
+        assertThat(ArticlePackage.parse(valid("a-b-c"), SECTIONS).imageCredit()).isNull();
+
+        ArticlePackage pkg = ArticlePackage.parse(withCredit("Ana López, CC BY-SA 4.0, Wikimedia Commons",
+                "https://commons.wikimedia.org/wiki/File:Congreso.jpg"), SECTIONS);
+        assertThat(pkg.imageCredit()).isEqualTo("Ana López, CC BY-SA 4.0, Wikimedia Commons");
+        assertThat(pkg.imageCreditUrl()).isEqualTo("https://commons.wikimedia.org/wiki/File:Congreso.jpg");
+
+        assertThatThrownBy(() -> ArticlePackage.parse(withCredit("Ana López, CC BY-SA 4.0", ""), SECTIONS))
+                .isInstanceOf(InvalidPackageException.class).hasMessageContaining("juntos");
+        assertThatThrownBy(() -> ArticlePackage.parse(withCredit("", "https://commons.wikimedia.org/"), SECTIONS))
+                .isInstanceOf(InvalidPackageException.class).hasMessageContaining("juntos");
+        assertThatThrownBy(() -> ArticlePackage.parse(withCredit("Ana López", "http://commons.wikimedia.org/"), SECTIONS))
+                .isInstanceOf(InvalidPackageException.class).hasMessageContaining("https");
+    }
+
+    private static String withCredit(String credit, String url) {
+        return valid("a-b-c").replace("\"fuentes\":", "\"imagenCredito\": \"" + credit
+                + "\", \"imagenCreditoUrl\": \"" + url + "\", \"fuentes\":");
+    }
+
+    @Test
     void sinVerificacionAprobadaNoSePublica() {
         assertThatThrownBy(() -> ArticlePackage.parse(json("a-b-c", "la-accion", "pendiente", body(), twoSources()),
                 SECTIONS)).isInstanceOf(InvalidPackageException.class).hasMessageContaining("verificación");
@@ -87,7 +109,7 @@ class ArticlePackageTest {
     void elHtmlFinalLlevaElAvisoArribaYLasFuentesEscapadasAbajo() {
         ArticlePackage pkg = ArticlePackage.parse(valid("a-b-c"), SECTIONS);
         ArticlePackage withTrickySource = new ArticlePackage(pkg.title(), pkg.slug(), pkg.dek(), pkg.summary(),
-                pkg.section(), pkg.tags(), pkg.bodyHtml(), pkg.imageFile(), pkg.imageAlt(),
+                pkg.section(), pkg.tags(), pkg.bodyHtml(), pkg.imageFile(), pkg.imageAlt(), null, null,
                 List.of(new ArticlePackage.Source("A <b>\"raro\"</b>", "https://x.es/?a=1&b=\"2\"")));
         String html = PackagePublisher.composeHtml(withTrickySource, "Aviso de IA.");
         assertThat(html).startsWith("<p><em>Aviso de IA.</em></p>");

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ArticleSummary } from '../../core/api/models';
 import { FechaPipe } from '../../core/util/fecha.pipe';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
-import { longestWordEm } from './headline-fit';
+import { headlineScale, longestWordEm } from './headline-fit';
 
 /** Tarjeta de artículo de los listados (portada, secciones, etiquetas, relacionados). */
 @Component({
@@ -30,8 +30,8 @@ import { longestWordEm } from './headline-fit';
     }
     h2,
     h3 {
-      font-size: min(28px, calc(100cqi / var(--word-em, 1)));
-      line-height: 1.08;
+      font-size: min(calc(26px * var(--escala, 1)), calc(100cqi / var(--word-em, 1)));
+      line-height: 1.1;
       margin: 0 0 9px;
       a:hover {
         color: var(--burgundy);
@@ -67,13 +67,13 @@ import { longestWordEm } from './headline-fit';
       }
       h2,
       h3 {
-        font-size: min(25px, calc((100cqi - 128px) / var(--word-em, 1)));
+        font-size: min(calc(23px * var(--escala, 1)), calc((100cqi - 128px) / var(--word-em, 1)));
       }
     }
   `,
   template: `
     @let a = article();
-    <article class="story" [class.has-thumb]="!!a.imageUrl" [style.--word-em]="wordEm(a.title)">
+    <article class="story" [class.has-thumb]="!!a.imageUrl" [style.--word-em]="wordEm(a.title)" [style.--escala]="escala(a.title)">
       @if (a.imageUrl) {
         <a
           class="thumb"
@@ -104,6 +104,7 @@ import { longestWordEm } from './headline-fit';
 })
 export class StoryCard {
   protected readonly wordEm = longestWordEm;
+  protected readonly escala = headlineScale;
   readonly article = input.required<ArticleSummary>();
   readonly showImage = input(true);
   /** Nivel del titular: 2 en las páginas donde las tarjetas van justo debajo del título (no saltar de h1 a h3). */

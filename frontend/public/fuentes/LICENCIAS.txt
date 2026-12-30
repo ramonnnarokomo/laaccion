@@ -3,6 +3,9 @@ Las dos letras de la web son libres (SIL Open Font License 1.1) y se sirven desd
 === Ibarra Real Nova ===
 Copyright 2007 The Ibarra Real Nova Project Authors (https://github.com/googlefonts/ibarrareal)
 
+Versión modificada para LA ACCIÓN (diciembre de 2026): solo los signos que usa la web y el grosor alargado de
+700 a 900, prolongando los mismos trazos. De 400 a 700 es idéntica a la original. Se distribuye con la misma licencia.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

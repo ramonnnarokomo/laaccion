@@ -31,6 +31,7 @@ final class ArticleMapper {
                 categoryRef(a), a.getTags().stream().map(TagResponse::from).toList(), authorLine(a),
                 image == null ? null : image.getUrl(), a.getFeaturedImageAlt(),
                 image == null ? null : image.getWidth(), image == null ? null : image.getHeight(),
+                a.getFeaturedImageCredit(), a.getFeaturedImageCreditUrl(),
                 a.getReadingMinutes(), a.getPublishedAt(), a.getUpdatedAt(), a.isFeatured());
     }
 
@@ -46,7 +47,8 @@ final class ArticleMapper {
                 a.getContentHtml(), a.statusAt(now), a.getPublishedAt(), a.getCategory().getId(),
                 a.getCategory().getName(), a.getTags().stream().map(Tag::getName).toList(),
                 image == null ? null : image.getId(), image == null ? null : image.getUrl(),
-                a.getFeaturedImageAlt(), a.getByline(), a.isFeatured(), a.getAuthor().getId(),
+                a.getFeaturedImageAlt(), a.getFeaturedImageCredit(), a.getFeaturedImageCreditUrl(), a.getByline(),
+                a.isFeatured(), a.getAuthor().getId(),
                 a.getAuthor().getDisplayName(), a.getReadingMinutes(), a.getCreatedAt(), a.getUpdatedAt());
     }
 

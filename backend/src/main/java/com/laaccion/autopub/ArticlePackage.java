@@ -20,13 +20,15 @@ import java.util.regex.Pattern;
  *   "etiquetas": ["..."],
  *   "cuerpoHtml": "<p>...</p>",
  *   "imagen": "imagen.webp", "imagenAlt": "...",
+ *   "imagenCredito": "Autora, CC BY-SA 4.0, Wikimedia Commons", "imagenCreditoUrl": "https://...",
  *   "fuentes": [{"titulo": "...", "url": "https://..."}],
  *   "verificacion": {"estado": "aprobado", "notas": "..."}
  * }
  * }</pre>
  */
 record ArticlePackage(String title, String slug, String dek, String summary, String section, List<String> tags,
-                      String bodyHtml, String imageFile, String imageAlt, List<Source> sources) {
+                      String bodyHtml, String imageFile, String imageAlt, String imageCredit, String imageCreditUrl,
+                      List<Source> sources) {
 
     record Source(String title, String url) {
     }
@@ -98,6 +100,15 @@ record ArticlePackage(String title, String slug, String dek, String summary, Str
             throw new InvalidPackageException("\"imagen\" tiene que ser un archivo .webp, .png o .jpg de la carpeta.");
         }
         String imageAlt = text(root, "imagenAlt", 10, 250, true);
+        // Una foto de otro lleva siempre autor, licencia y enlace. Sin ninguno de los dos, la imagen es de la casa.
+        String imageCredit = text(root, "imagenCredito", 3, 200, false);
+        String imageCreditUrl = text(root, "imagenCreditoUrl", 12, 500, false);
+        if ((imageCredit == null) != (imageCreditUrl == null)) {
+            throw new InvalidPackageException("\"imagenCredito\" e \"imagenCreditoUrl\" van siempre juntos.");
+        }
+        if (imageCreditUrl != null && !isHttpsUrl(imageCreditUrl)) {
+            throw new InvalidPackageException("\"imagenCreditoUrl\" no es una URL https válida.");
+        }
 
         List<Source> sources = sources(root.get("fuentes"));
         int minSources = "la-accion".equals(section) ? 2 : 1;
@@ -111,7 +122,7 @@ record ArticlePackage(String title, String slug, String dek, String summary, Str
         }
 
         return new ArticlePackage(title, slug, dek, summary, section, List.copyOf(tags), body, imageFile, imageAlt,
-                List.copyOf(sources));
+                imageCredit, imageCreditUrl, List.copyOf(sources));
     }
 
     private static List<Source> sources(Object raw) {

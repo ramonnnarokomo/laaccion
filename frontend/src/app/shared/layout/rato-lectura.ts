@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/api/content.service';
 import { toLoadState } from '../../core/util/load-state';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
+import { headlineScale } from '../ui/headline-fit';
 
 interface Rato {
   texto: string;
@@ -69,7 +70,7 @@ const RATOS: readonly Rato[] = [
     }
     strong {
       display: block;
-      font: 700 22px/1.12 var(--titulares);
+      font: var(--peso-titular) calc(21px * var(--escala, 1)) / 1.15 var(--titulares);
       text-wrap: balance;
     }
     span,
@@ -101,7 +102,7 @@ const RATOS: readonly Rato[] = [
       <div class="propuesta" aria-live="polite">
         @if (propuesta(); as a) {
           <a [routerLink]="['/articulo', a.slug]" (click)="leer.emit()">
-            <strong>{{ a.title | tipografia }}</strong>
+            <strong [style.--escala]="escala(a.title)">{{ a.title | tipografia }}</strong>
             <span>Por {{ a.author }}, {{ a.readingMinutes }}&nbsp;min</span>
           </a>
           @if (candidatos().length > 1) {
@@ -120,6 +121,7 @@ export class RatoLectura {
 
   private readonly router = inject(Router);
   protected readonly ratos = RATOS;
+  protected readonly escala = headlineScale;
   protected readonly rato = signal<Rato | null>(null);
   protected readonly vuelta = signal(0);
   /** El artículo que ya está leyendo no se le propone. */

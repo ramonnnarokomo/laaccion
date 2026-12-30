@@ -5,8 +5,9 @@
    servidor, sin pedírselas a Google. El cuerpo de los artículos sigue en Georgia, que ya está en los aparatos. */
 @font-face {
   font-family: 'Ibarra Real Nova';
-  src: url('/fuentes/ibarra-real-nova.woff2') format('woff2');
-  font-weight: 400 700;
+  /* ?v=2: la versión con más grosores (ver LICENCIAS.txt); así nadie se queda con la antigua guardada. */
+  src: url('/fuentes/ibarra-real-nova.woff2?v=2') format('woff2');
+  font-weight: 400 900;
   font-display: swap;
 }
 @font-face {
@@ -19,7 +20,7 @@
 @font-face {
   font-family: 'Ibarra de respaldo';
   src: local('Georgia Bold'), local('Georgia-Bold'), local('Georgia');
-  size-adjust: 86.5%;
+  size-adjust: 88.5%;
 }
 
 :root {
@@ -31,6 +32,8 @@
   --stone: #5f5d57;
   --line: #d6d1c6;
   --titulares: 'Ibarra Real Nova', 'Ibarra de respaldo', Georgia, serif;
+  --alto-fija: 56px; /* el mismo número que ALTO_FIJA en public-layout.ts */
+  --peso-titular: 840; /* algo más que la negrita normal, como en los demás periódicos */
   --serif: Georgia, 'Times New Roman', serif;
   --sans: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
   --shell: 1280px;
@@ -48,6 +51,8 @@ html {
   background: var(--paper);
   color: var(--ink);
   scroll-behavior: smooth;
+  /* Lo que se busca con un ancla o con el tabulador no queda tapado por la barra fija. */
+  scroll-padding-top: calc(var(--alto-fija) + 16px);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -63,7 +68,7 @@ h1,
 h2,
 h3 {
   font-family: var(--titulares);
-  font-weight: 700;
+  font-weight: var(--peso-titular);
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -269,6 +274,78 @@ textarea {
     }
   }
 }
+/* Barra fija: entra por arriba cuando la cabecera sale de la pantalla. Lleva las secciones que caben en una
+   línea; las demás están en el menú. */
+.fija {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--alto-fija);
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  transition: translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @starting-style {
+    translate: 0 -100%;
+  }
+  .logo-letras img {
+    width: 150px;
+  }
+  .nav {
+    flex-wrap: nowrap;
+    gap: 0 22px;
+    margin: 0 0 0 auto;
+    a {
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 1150px) {
+    .nav a:nth-child(n + 6) {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .nav a:nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .nav {
+      display: none;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+.fija-dentro {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: var(--shell);
+  height: 100%;
+  margin: auto;
+  padding: 0 var(--gutter);
+}
+.boton-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 16px var(--sans);
+  cursor: pointer;
+  &:hover {
+    color: var(--burgundy);
+  }
+  svg {
+    flex: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+}
 /* Con el menú abierto en el móvil, la página de detrás no se mueve. */
 @media (hover: none) {
   html:has(app-menu-lateral dialog[open]) {
@@ -411,8 +488,8 @@ main {
   padding-bottom: 24px;
   margin-bottom: 30px;
   h1 {
-    font-size: clamp(40px, 5vw, 60px);
-    line-height: 1.02;
+    font-size: clamp(34px, 4.2vw, 50px);
+    line-height: 1.04;
     margin: 0;
   }
   .lead {
@@ -640,7 +717,8 @@ main {
     gap: 0 12px;
     padding: 10px 0 20px;
   }
-  .cabecera .rotulo {
+  .cabecera .rotulo,
+  .fija .rotulo {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -741,5 +819,8 @@ main {
   }
   .skeleton {
     animation: none;
+  }
+  .fija {
+    transition: none;
   }
 }

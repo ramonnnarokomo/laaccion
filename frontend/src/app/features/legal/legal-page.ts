@@ -26,7 +26,7 @@ const META: Record<LegalKind, { title: string; path: string }> = {
       margin: 0 auto;
     }
     .legal .page-head h1 {
-      font-size: clamp(36px, 5vw, 58px);
+      font-size: clamp(32px, 4vw, 46px);
     }
     h2 {
       font-size: 29px;

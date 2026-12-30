@@ -139,6 +139,61 @@ class ArticleFlowTest extends IntegrationTestBase {
         mvc.perform(get("/api/v1/tags/no-existe")).andExpect(status().isNotFound());
     }
 
+    /** El artículo de siempre, con una imagen destacada y el crédito que se le pase (o sin él, si es null). */
+    private String withPhoto(String credit, String url) {
+        Long image = jdbc.queryForObject("insert into image (storage_key, url, content_type, size_bytes, uploaded_by, "
+                + "created_at) values (gen_random_uuid()::text, '/media/x.webp', 'image/webp', 10, ?, now()) returning id",
+                Long.class, editor.getId());
+        return body("Con foto", "PUBLISHED", null).replace("\"tags\":", "\"featuredImageId\": " + image
+                + ", \"featuredImageAlt\": \"La fachada del Congreso.\", \"featuredImageCredit\": " + quoted(credit)
+                + ", \"featuredImageCreditUrl\": " + quoted(url) + ", \"tags\":");
+    }
+
+    private static String quoted(String value) {
+        return value == null ? "null" : "\"" + value + "\"";
+    }
+
+    @Test
+    void laFotoLlevaSuAutorSuLicenciaYSuEnlace() throws Exception {
+        String credit = "Ana López, CC BY-SA 4.0, Wikimedia Commons";
+        String url = "https://commons.wikimedia.org/wiki/File:Congreso.jpg";
+        MvcResult created = mvc.perform(post("/api/v1/admin/articles").with(loggedAs(editor)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(withPhoto(credit, url)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.featuredImageCredit").value(credit))
+                .andExpect(jsonPath("$.featuredImageCreditUrl").value(url))
+                .andReturn();
+        mvc.perform(get("/api/v1/articles/con-foto"))
+                .andExpect(jsonPath("$.imageCredit").value(credit))
+                .andExpect(jsonPath("$.imageCreditUrl").value(url));
+
+        // Si se quita la foto, su crédito no se queda colgando.
+        mvc.perform(put("/api/v1/admin/articles/" + idOf(created)).with(loggedAs(editor)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body("Con foto", "PUBLISHED", null)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.featuredImageCredit").isEmpty())
+                .andExpect(jsonPath("$.featuredImageCreditUrl").isEmpty());
+    }
+
+    @Test
+    void elCreditoEsOpcionalPeroElEnlaceSoloNoVale() throws Exception {
+        mvc.perform(post("/api/v1/admin/articles").with(loggedAs(editor)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(withPhoto(null, null)))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/admin/articles").with(loggedAs(editor)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(withPhoto("Ana López", "")))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/admin/articles").with(loggedAs(editor)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(withPhoto(null, "https://unsitio.es/foto")))
+                .andExpect(status().isBadRequest());
+        for (String bad : new String[] {"http://unsitio.es/foto", "javascript:alert(1)", "https://con espacios.es/"}) {
+            mvc.perform(post("/api/v1/admin/articles").with(loggedAs(editor)).with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON).content(withPhoto("Ana López", bad)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].field").value("featuredImageCreditUrl"));
+        }
+    }
+
     @Test
     void unArticuloProgramadoNoSeVeHastaSuFecha() throws Exception {
         String future = Instant.now().plus(2, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS).toString();

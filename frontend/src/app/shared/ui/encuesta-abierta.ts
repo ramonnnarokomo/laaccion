@@ -19,7 +19,7 @@ import { ContentService } from '../../core/api/content.service';
     }
     h2 {
       margin: 0 0 14px;
-      font-size: 26px;
+      font-size: 24px;
       line-height: 1.12;
     }
     ul {

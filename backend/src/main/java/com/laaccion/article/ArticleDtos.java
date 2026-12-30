@@ -29,6 +29,7 @@ public final class ArticleDtos {
     public record ArticleDetailResponse(String slug, String title, String dek, String summary, String contentHtml,
                                         CategoryRef category, List<TagResponse> tags, String author,
                                         String imageUrl, String imageAlt, Integer imageWidth, Integer imageHeight,
+                                        String imageCredit, String imageCreditUrl,
                                         int readingMinutes, Instant publishedAt, Instant updatedAt,
                                         boolean featured) {
     }
@@ -44,6 +45,7 @@ public final class ArticleDtos {
                                        String contentHtml, ArticleStatus status, Instant publishedAt,
                                        Long categoryId, String categoryName, List<String> tags,
                                        Long featuredImageId, String featuredImageUrl, String featuredImageAlt,
+                                       String featuredImageCredit, String featuredImageCreditUrl,
                                        String byline, boolean featured, Long authorId, String authorName,
                                        int readingMinutes, Instant createdAt, Instant updatedAt) {
     }
@@ -62,6 +64,10 @@ public final class ArticleDtos {
             @Size(max = 10) List<@NotBlank @Size(max = 40) String> tags,
             Long featuredImageId,
             @Size(max = 250) String featuredImageAlt,
+            // Autor y licencia de la foto, y la página de donde sale. Vacíos si la imagen es de la casa.
+            @Size(max = 200) String featuredImageCredit,
+            @Size(max = 500) @Pattern(regexp = "^(https://\\S+)?$", message = "El enlace tiene que empezar por https://")
+            String featuredImageCreditUrl,
             @Size(max = 120) String byline,
             Boolean featured) {
     }

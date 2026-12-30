@@ -50,7 +50,9 @@ class AutoPublishFlowTest extends IntegrationTestBase {
 
     @Test
     void publicaUnaVezConAvisoDeIaFirmaYFuentes() throws Exception {
-        folder("2026-12-04-quien-se-sienta", "sha-1", valid("quien-se-sienta"));
+        folder("2026-12-04-quien-se-sienta", "sha-1", valid("quien-se-sienta").replace("\"fuentes\":",
+                "\"imagenCredito\": \"Ana López, CC BY-SA 4.0, Wikimedia Commons\", \"imagenCreditoUrl\": "
+                        + "\"https://commons.wikimedia.org/wiki/File:Congreso.jpg\", \"fuentes\":"));
         given(github.list("articulos")).willReturn(List.of(dir("2026-12-04-quien-se-sienta", "sha-1")));
 
         assertThat(service.runOnce()).isEqualTo(1);
@@ -69,7 +71,9 @@ class AutoPublishFlowTest extends IntegrationTestBase {
 
         mvc.perform(get("/api/v1/articles/quien-se-sienta"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.author").value("LA ACCIÓN"));
+                .andExpect(jsonPath("$.author").value("LA ACCIÓN"))
+                .andExpect(jsonPath("$.imageCredit").value("Ana López, CC BY-SA 4.0, Wikimedia Commons"))
+                .andExpect(jsonPath("$.imageCreditUrl").value("https://commons.wikimedia.org/wiki/File:Congreso.jpg"));
 
         // Segunda vuelta: ya está publicado, no se duplica ni se vuelve a leer.
         assertThat(service.runOnce()).isZero();

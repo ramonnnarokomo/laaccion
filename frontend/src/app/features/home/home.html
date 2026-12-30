@@ -19,7 +19,7 @@
   @if (l.lead; as lead) {
     <div class="portada">
       <article class="apertura" [class.sin-imagen]="!lead.imageUrl">
-        <h2 class="titular" [style.--word-em]="wordEm(lead.title)"><a [routerLink]="['/articulo', lead.slug]">{{ lead.title | tipografia }}</a></h2>
+        <h2 class="titular" [style.--word-em]="wordEm(lead.title)" [style.--escala]="escala(lead.title)"><a [routerLink]="['/articulo', lead.slug]">{{ lead.title | tipografia }}</a></h2>
         @if (lead.imageUrl) {
           <a class="imagen" [routerLink]="['/articulo', lead.slug]" tabindex="-1" aria-hidden="true">
             <img [src]="lead.imageUrl" [attr.width]="lead.imageWidth" [attr.height]="lead.imageHeight" [attr.alt]="lead.imageAlt || ''" fetchpriority="high" decoding="async" />

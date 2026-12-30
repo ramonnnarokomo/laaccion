@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CONTACT_EMAIL, SOCIAL_PROFILES } from '../../core/seo/site-data';
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '../../core/seo/site-data';
 import { RatoLectura } from './rato-lectura';
 import { TemasMenu } from './temas-menu';
 
@@ -104,7 +104,7 @@ interface Seccion {
       }
       strong {
         flex: none;
-        font: 700 23px/1.1 var(--titulares);
+        font: var(--peso-titular) 23px/1.1 var(--titulares);
       }
       span {
         font: 14px/1.3 var(--sans);
@@ -132,9 +132,11 @@ interface Seccion {
         padding: 6px 0;
       }
     }
+    /* Dos columnas que se leen de arriba abajo: el periódico a la izquierda, cómo encontrarnos a la derecha. */
     .doble {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template: repeat(5, auto) / 1fr 1fr;
+      grid-auto-flow: column;
     }
     a:hover,
     a.active,
@@ -175,12 +177,14 @@ interface Seccion {
         <nav aria-label="El periódico">
           <ul class="paginas doble">
             <li><a routerLink="/quienes-somos" (click)="cerrar()">Quiénes somos</a></li>
-            <li><a [href]="'mailto:' + email">Escríbenos</a></li>
             <li><a routerLink="/aviso-legal" (click)="cerrar()">Aviso legal</a></li>
-            <li><a [href]="instagram" target="_blank" rel="noopener">Instagram</a></li>
             <li><a routerLink="/privacidad" (click)="cerrar()">Privacidad</a></li>
-            <li><a href="/rss.xml">RSS</a></li>
             <li><a routerLink="/cookies" (click)="cerrar()">Cookies</a></li>
+            <li><a href="/rss.xml">RSS</a></li>
+            <li><a [href]="'mailto:' + email">Escríbenos</a></li>
+            @for (red of redes; track red.url) {
+              <li><a [href]="red.url" target="_blank" rel="noopener">{{ red.nombre }}</a></li>
+            }
           </ul>
         </nav>
       </div>
@@ -190,7 +194,7 @@ interface Seccion {
 export class MenuLateral {
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   protected readonly email = CONTACT_EMAIL;
-  protected readonly instagram = SOCIAL_PROFILES[0];
+  protected readonly redes = SOCIAL_LINKS;
 
   protected readonly secciones: readonly Seccion[] = [
     { nombre: 'La Acción', enlace: '/seccion/la-accion', que: 'Ideas y actualidad' },
@@ -204,7 +208,8 @@ export class MenuLateral {
 
   protected readonly abierto = signal(false);
 
-  protected abrir(): void {
+  /** También lo abre el botón de la barra fija (ver PublicLayout). */
+  abrir(): void {
     this.abierto.set(true);
     this.panel().nativeElement.showModal();
   }

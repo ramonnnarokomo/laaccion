@@ -72,6 +72,14 @@ public class Article {
     @Column(name = "featured_image_alt", length = 250)
     private String featuredImageAlt;
 
+    /** Autor y licencia de la foto («Ana López, CC BY-SA 4.0, Wikimedia Commons»). Vacío si es de la casa. */
+    @Column(name = "featured_image_credit", length = 200)
+    private String featuredImageCredit;
+
+    /** Página de donde sale la foto. */
+    @Column(name = "featured_image_credit_url", length = 500)
+    private String featuredImageCreditUrl;
+
     /** Artículo de apertura de la portada. */
     @Column(nullable = false)
     private boolean featured;
@@ -141,6 +149,10 @@ public class Article {
     public void setFeaturedImage(Image featuredImage) { this.featuredImage = featuredImage; }
     public String getFeaturedImageAlt() { return featuredImageAlt; }
     public void setFeaturedImageAlt(String featuredImageAlt) { this.featuredImageAlt = featuredImageAlt; }
+    public String getFeaturedImageCredit() { return featuredImageCredit; }
+    public void setFeaturedImageCredit(String featuredImageCredit) { this.featuredImageCredit = featuredImageCredit; }
+    public String getFeaturedImageCreditUrl() { return featuredImageCreditUrl; }
+    public void setFeaturedImageCreditUrl(String url) { this.featuredImageCreditUrl = url; }
     public boolean isFeatured() { return featured; }
     public void setFeatured(boolean featured) { this.featured = featured; }
     public int getReadingMinutes() { return readingMinutes; }

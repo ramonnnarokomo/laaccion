@@ -9,15 +9,17 @@ import { WEBSITE_ID, authorNode, breadcrumbNode, findEditor, organizationNode } 
 import { FechaPipe } from '../../core/util/fecha.pipe';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { injectHttpStatus } from '../../core/util/http-status';
+import { separaCredito } from '../../core/util/licencia';
 import { LoadState, toLoadState } from '../../core/util/load-state';
 import { EmbedFacades } from '../../shared/ui/article-html';
 import { ArticleHtmlPipe } from '../../shared/ui/safe-html.pipe';
-import { longestWordEm } from '../../shared/ui/headline-fit';
+import { CreditoFoto } from '../../shared/ui/credito-foto';
+import { headlineScale, longestWordEm } from '../../shared/ui/headline-fit';
 import { StoryCard } from '../../shared/ui/story-card';
 
 @Component({
   selector: 'app-article-page',
-  imports: [RouterLink, FechaPipe, TipografiaPipe, ArticleHtmlPipe, EmbedFacades, StoryCard],
+  imports: [RouterLink, FechaPipe, TipografiaPipe, ArticleHtmlPipe, CreditoFoto, EmbedFacades, StoryCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './article-page.scss',
   templateUrl: './article-page.html',
@@ -45,6 +47,7 @@ export class ArticlePage {
   });
 
   protected readonly wordEm = longestWordEm;
+  protected readonly escala = headlineScale;
 
   /** Ancla del autor en Quiénes somos, si es uno de los editores. */
   protected readonly authorAnchor = computed(() => findEditor(this.article()?.author ?? '')?.id ?? null);
@@ -116,8 +119,18 @@ export class ArticlePage {
             description: a.dek || a.summary,
             abstract: a.summary,
             image: [
-              hasSize
-                ? { '@type': 'ImageObject', url: image, width: a.imageWidth, height: a.imageHeight }
+              hasSize || a.imageCredit
+                ? {
+                    '@type': 'ImageObject',
+                    url: image,
+                    contentUrl: image,
+                    width: a.imageWidth ?? undefined,
+                    height: a.imageHeight ?? undefined,
+                    // Autor y licencia también para Google Imágenes.
+                    creditText: a.imageCredit ?? undefined,
+                    license: a.imageCredit ? (separaCredito(a.imageCredit).licenciaUrl ?? undefined) : undefined,
+                    acquireLicensePage: a.imageCreditUrl ?? undefined,
+                  }
                 : image,
             ],
             datePublished: a.publishedAt,

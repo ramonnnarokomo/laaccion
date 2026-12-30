@@ -41,6 +41,9 @@ export interface ArticleSummary {
 }
 
 export interface ArticleDetail extends ArticleSummary {
+  /** Autor y licencia de la foto, y la página de donde sale. Vacíos si la imagen es de la casa. */
+  imageCredit: string | null;
+  imageCreditUrl: string | null;
   contentHtml: string;
   tags: Tag[];
   updatedAt: string;
@@ -128,6 +131,8 @@ export interface ArticleAdmin {
   featuredImageId: number | null;
   featuredImageUrl: string | null;
   featuredImageAlt: string | null;
+  featuredImageCredit: string | null;
+  featuredImageCreditUrl: string | null;
   byline: string | null;
   featured: boolean;
   authorId: number;
@@ -149,6 +154,8 @@ export interface ArticleRequest {
   tags?: string[];
   featuredImageId?: number | null;
   featuredImageAlt?: string | null;
+  featuredImageCredit?: string | null;
+  featuredImageCreditUrl?: string | null;
   byline?: string | null;
   featured?: boolean;
 }

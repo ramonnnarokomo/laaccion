@@ -137,6 +137,20 @@
             <input formControlName="featuredImageAlt" maxlength="250" placeholder="Describe lo que se ve" />
             <app-field-error [message]="err('featuredImageAlt')" />
           </label>
+          <label class="field">
+            <span>Autor y licencia de la foto</span>
+            <input formControlName="featuredImageCredit" maxlength="200" placeholder="Ana López, CC BY-SA 4.0, Wikimedia Commons" />
+            <app-field-error [message]="err('featuredImageCredit')" />
+          </label>
+          <label class="field">
+            <span>Enlace a la foto original</span>
+            <input formControlName="featuredImageCreditUrl" type="url" inputmode="url" maxlength="500" placeholder="https://commons.wikimedia.org/…" />
+            <app-field-error [message]="err('featuredImageCreditUrl')" />
+          </label>
+          <p class="muted">
+            Déjalos vacíos solo si la imagen es vuestra. Las fotos de otros periódicos y de agencias no se pueden usar aunque
+            pongáis la fuente: hace falta su permiso.
+          </p>
           <div class="row">
             <button class="btn" type="button" (click)="openPicker('featured')">Cambiar</button>
             <button class="link-btn danger" type="button" (click)="removeFeatured()">Quitar</button>

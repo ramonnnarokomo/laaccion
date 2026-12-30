@@ -67,6 +67,8 @@ export class ArticleEditor {
     featuredImageId: [null as number | null],
     featuredImageUrl: [''],
     featuredImageAlt: ['', Validators.maxLength(250)],
+    featuredImageCredit: ['', Validators.maxLength(200)],
+    featuredImageCreditUrl: ['', [Validators.maxLength(500), Validators.pattern(/^\s*https:\/\/\S+\s*$/)]],
   });
 
   private readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
@@ -185,6 +187,8 @@ export class ArticleEditor {
 
   protected onPicked(img: ImageInfo): void {
     if (this.picker() === 'featured') {
+      // La descripción y el crédito eran de la foto anterior: con otra foto se escriben de nuevo.
+      if (img.id !== this.form.controls.featuredImageId.value) this.removeFeatured();
       this.form.patchValue({ featuredImageId: img.id, featuredImageUrl: img.url });
       this.form.markAsDirty();
     } else {
@@ -195,7 +199,13 @@ export class ArticleEditor {
   }
 
   protected removeFeatured(): void {
-    this.form.patchValue({ featuredImageId: null, featuredImageUrl: '', featuredImageAlt: '' });
+    this.form.patchValue({
+      featuredImageId: null,
+      featuredImageUrl: '',
+      featuredImageAlt: '',
+      featuredImageCredit: '',
+      featuredImageCreditUrl: '',
+    });
     this.form.markAsDirty();
   }
 
@@ -206,7 +216,9 @@ export class ArticleEditor {
     if (!c || !(c.touched || c.dirty) || !c.errors) return null;
     if (c.errors['required'] || c.errors['min']) return 'Obligatorio.';
     if (c.errors['maxlength']) return `Máximo ${c.errors['maxlength'].requiredLength} caracteres.`;
-    if (c.errors['pattern']) return 'Solo minúsculas, números y guiones (p. ej. mi-articulo).';
+    if (c.errors['pattern']) {
+      return field === 'slug' ? 'Solo minúsculas, números y guiones (p. ej. mi-articulo).' : 'El enlace tiene que empezar por https://';
+    }
     return 'Valor no válido.';
   }
 
@@ -226,6 +238,9 @@ export class ArticleEditor {
     if (tags.length > 10) problems.push('Máximo 10 etiquetas.');
     if (tags.some((t) => t.length > 40)) problems.push('Cada etiqueta puede tener como mucho 40 caracteres.');
     if (v.featuredImageId && !v.featuredImageAlt.trim()) problems.push('La imagen principal necesita un texto alternativo.');
+    if (v.featuredImageId && v.featuredImageCreditUrl.trim() && !v.featuredImageCredit.trim()) {
+      problems.push('Además del enlace, escribe quién hizo la foto y con qué licencia.');
+    }
     if (status === 'SCHEDULED' && (!publishedAt || new Date(publishedAt) <= new Date())) {
       problems.push('Para programar, indica una fecha de publicación futura.');
     }
@@ -246,6 +261,8 @@ export class ArticleEditor {
       tags,
       featuredImageId: v.featuredImageId,
       featuredImageAlt: v.featuredImageId ? v.featuredImageAlt.trim() : null,
+      featuredImageCredit: v.featuredImageId ? v.featuredImageCredit.trim() || null : null,
+      featuredImageCreditUrl: v.featuredImageId ? v.featuredImageCreditUrl.trim() || null : null,
       byline: v.byline.trim() || null,
       featured: v.featured,
     };
@@ -284,6 +301,8 @@ export class ArticleEditor {
       featuredImageId: a.featuredImageId,
       featuredImageUrl: a.featuredImageUrl ?? '',
       featuredImageAlt: a.featuredImageAlt ?? '',
+      featuredImageCredit: a.featuredImageCredit ?? '',
+      featuredImageCreditUrl: a.featuredImageCreditUrl ?? '',
     });
     this.content.set(a.contentHtml);
     this.contentDirty.set(false);

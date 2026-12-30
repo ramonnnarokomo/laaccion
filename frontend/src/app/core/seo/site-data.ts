@@ -23,8 +23,14 @@ export const EDITORS: readonly Editor[] = [
 
 export const CONTACT_EMAIL = 'contacto@laaccion.com';
 
-/** Perfiles oficiales en redes (Instagram, TikTok, X, YouTube...). Se publican como sameAs. */
-export const SOCIAL_PROFILES: readonly string[] = ['https://www.instagram.com/la_accion_esp/'];
+/** Perfiles oficiales en redes, en el orden en que salen en el menú y en el pie. */
+export const SOCIAL_LINKS: readonly { nombre: string; url: string }[] = [
+  { nombre: 'Instagram', url: 'https://www.instagram.com/la_accion_esp/' },
+  { nombre: 'TikTok', url: 'https://www.tiktok.com/@laaccion_esp' },
+  { nombre: 'YouTube', url: 'https://www.youtube.com/@laaccion_esp' },
+];
+/** Los mismos perfiles para los buscadores (sameAs): así saben que son nuestros. */
+export const SOCIAL_PROFILES: readonly string[] = SOCIAL_LINKS.map((red) => red.url);
 
 export const ORG_ID = absoluteUrl('/#organizacion');
 export const WEBSITE_ID = absoluteUrl('/#web');
