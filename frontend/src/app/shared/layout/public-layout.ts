@@ -45,11 +45,9 @@ const ALTO_FIJA = 56;
             </div>
             <a class="brand-logo" routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
               <img
-                src="/img/logo-1120.webp"
-                srcset="/img/logo-560.webp 560w, /img/logo-1120.webp 1120w"
-                sizes="(max-width: 620px) 262px, 480px"
-                width="1120"
-                height="373"
+                src="/img/logo.svg"
+                width="1680"
+                height="560"
                 alt="LA ACCIÓN: pensamiento, cultura, democracia"
                 fetchpriority="high"
               />
@@ -64,7 +62,7 @@ const ALTO_FIJA = 56;
         } @else {
           <app-menu-lateral />
           <a class="logo-letras" routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
-            <img src="/img/logo-letras.webp" width="640" height="108" alt="LA ACCIÓN" />
+            <img src="/img/logo-letras.svg" width="1318" height="240" alt="LA ACCIÓN" />
           </a>
         }
         <nav class="nav" aria-label="Secciones">
@@ -82,7 +80,7 @@ const ALTO_FIJA = 56;
               <span class="rotulo">Menú</span>
             </button>
             <a class="logo-letras" routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
-              <img src="/img/logo-letras.webp" width="640" height="108" alt="LA ACCIÓN" />
+              <img src="/img/logo-letras.svg" width="1318" height="240" alt="LA ACCIÓN" />
             </a>
             <div class="nav">
               @for (item of nav; track item.link) {
@@ -100,7 +98,7 @@ const ALTO_FIJA = 56;
       <footer class="site-footer">
         <div>
           <a routerLink="/" aria-label="LA ACCIÓN, ir a la portada">
-            <img src="/img/logo-letras.webp" width="640" height="108" alt="LA ACCIÓN" loading="lazy" />
+            <img src="/img/logo-letras.svg" width="1318" height="240" alt="LA ACCIÓN" loading="lazy" />
           </a>
           <p>
             Periódico independiente y sin ánimo de lucro. Lo editan

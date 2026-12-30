@@ -111,10 +111,14 @@ const FRAME_HOSTS = [
  * páginas prerenderizadas, que se generan al compilar y no llevan nada que haya escrito un usuario.
  */
 const trustedScripts = new Set<string>();
+/** Esas mismas páginas: ruta -> fichero. */
+const prerenderedPages = new Map<string, string>();
 if (existsSync(browserDistFolder)) {
   for (const dir of readdirSync(browserDistFolder, { withFileTypes: true })) {
     const page = join(browserDistFolder, dir.name, 'index.html');
-    if (dir.isDirectory() && existsSync(page)) inlineScripts(readFileSync(page, 'utf8')).forEach((s) => trustedScripts.add(s));
+    if (!dir.isDirectory() || !existsSync(page)) continue;
+    prerenderedPages.set(`/${dir.name}`, page);
+    inlineScripts(readFileSync(page, 'utf8')).forEach((s) => trustedScripts.add(s));
   }
 }
 
@@ -632,6 +636,13 @@ app.use((req, res, next) => {
           'Cache-Control',
           isPanel || response.status >= 500 ? 'no-store' : 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
         );
+      }
+      if (response.status === 304) {
+        // «No ha cambiado» (páginas prerenderizadas): el navegador reutiliza la página que tenía, pero le cambia las
+        // cabeceras por estas. Con la CSP de las respuestas que no son HTML, al recargar se quedaba sin estilos.
+        const page = prerenderedPages.get(req.path.replace(/\/+$/, ''));
+        if (page) headers.set('Content-Security-Policy', staticPageCsp(page));
+        else res.removeHeader('Content-Security-Policy');
       }
       if (!(headers.get('content-type') ?? '').includes('text/html') || !response.body) {
         return writeResponseToNodeResponse(new Response(response.body, { status: response.status, headers }), res);

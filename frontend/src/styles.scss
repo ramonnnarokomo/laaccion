@@ -43,6 +43,9 @@
   --shell: 1280px;
   --gutter: 34px;
   --tamano: 1;
+  --ancho-logo: 460px;
+  --alto-letras: 36px;
+  --alto-letras-fija: 27px;
   color-scheme: light;
 }
 /* En un ordenador, todo el periódico un 10 % más pequeño: cabe más en la primera pantalla (como al 90 % del
@@ -51,6 +54,11 @@
   :root {
     --tamano: 0.9;
     --alto-fija: calc(50px / var(--tamano)); /* 50 px justos en pantalla: con decimales, la barra se ve borrosa */
+    /* El logo, igual: sus líneas y los filos de las letras caen en píxeles enteros con 420 px de ancho en la portada,
+       33 de alto en la cabecera interior y 24 en la barra fija. Con otras medidas se ve, pero más blando. */
+    --ancho-logo: calc(420px / var(--tamano));
+    --alto-letras: calc(33px / var(--tamano));
+    --alto-letras-fija: calc(24px / var(--tamano));
   }
 }
 app-public-layout {
@@ -202,8 +210,8 @@ textarea {
   flex: none;
   img {
     display: block;
-    width: 196px;
-    height: auto;
+    width: auto;
+    height: var(--alto-letras);
   }
 }
 .cabecera--portada {
@@ -214,7 +222,7 @@ textarea {
 }
 .masthead {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(0, 460px) minmax(150px, 1fr);
+  grid-template-columns: minmax(150px, 1fr) minmax(0, var(--ancho-logo)) minmax(150px, 1fr);
   align-items: start;
   gap: 28px;
   padding: 24px 0 20px;
@@ -304,7 +312,7 @@ textarea {
   background: var(--paper);
   border-bottom: 3px solid var(--filete);
   .logo-letras img {
-    width: 150px;
+    height: var(--alto-letras-fija);
   }
   .nav {
     flex-wrap: nowrap;
@@ -767,7 +775,7 @@ main {
     }
   }
   .logo-letras img {
-    width: 172px;
+    height: 31px;
   }
   .masthead {
     display: block;
