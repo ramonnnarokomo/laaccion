@@ -6,6 +6,7 @@ import { ContentService } from '../../core/api/content.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { organizationNode, websiteNode } from '../../core/seo/site-data';
 import { FechaPipe } from '../../core/util/fecha.pipe';
+import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { toLoadState } from '../../core/util/load-state';
 import { longestWordEm } from '../../shared/ui/headline-fit';
 import { StoryCard } from '../../shared/ui/story-card';
@@ -13,7 +14,7 @@ import { SunArt } from '../../shared/ui/sun-art';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FechaPipe, StoryCard, SunArt],
+  imports: [RouterLink, FechaPipe, TipografiaPipe, StoryCard, SunArt],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './home.scss',
   templateUrl: './home.html',

@@ -79,7 +79,7 @@ function prettify(slug: string): string {
         @if (l.page.content.length) {
           <div class="grid">
             @for (a of l.page.content; track a.slug) {
-              <app-story-card [article]="a" />
+              <app-story-card [article]="a" [level]="2" />
             }
           </div>
           <app-pager [page]="l.page.page" [totalPages]="l.page.totalPages" />

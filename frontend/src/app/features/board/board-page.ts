@@ -32,7 +32,8 @@ export interface Flyer {
   z: number;
   tilt: string;
   url: string | null;
-  label: string;
+  /** Lo que el cartel dice sin palabras (si ya pasó, si abre otra web), para lectores de pantalla. */
+  note: string;
 }
 
 /** Solo enlaces http(s): nunca javascript: ni similares (el back ya lo valida; doble seguro). */
@@ -50,7 +51,6 @@ export function toFlyers(items: Announcement[], expired: boolean): Flyer[] {
   const positions = expired ? EXPIRED_POSITIONS : ACTIVE_POSITIONS;
   return items.map((item, i) => {
     const [left, top] = positions[i % positions.length];
-    const title = item.title.replace(/\s*\n\s*/g, ' ');
     return {
       item,
       expired,
@@ -59,7 +59,7 @@ export function toFlyers(items: Announcement[], expired: boolean): Flyer[] {
       z: (expired ? 1 : 100) + i,
       tilt: `${TILTS[(i + (expired ? 3 : 0)) % TILTS.length]}deg`,
       url: safeExternalUrl(item.url),
-      label: `${title}. ${expired ? 'Anuncio pasado' : 'Anuncio activo'}${item.url ? ' (abre en una pestaña nueva)' : ''}`,
+      note: `${expired ? 'Anuncio pasado' : 'Anuncio activo'}${item.url ? ' (abre en una pestaña nueva)' : ''}`,
     };
   });
 }

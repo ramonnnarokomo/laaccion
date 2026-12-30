@@ -20,8 +20,8 @@ const OTHER_EM: Record<string, number> = {
 };
 /** Las mediciones son de una letra parecida algo más estrecha que Georgia: margen de seguridad. */
 const SAFETY = 1.15;
-/** Los titulares llevan letter-spacing negativo (-0.04 / -0.045em). */
-const LETTER_SPACING = 0.04;
+/** Los titulares llevan letter-spacing negativo (-0.02em). */
+const LETTER_SPACING = 0.02;
 
 function charEm(ch: string): number {
   const base = ch.normalize('NFD').replace(/[̀-ͯ]/g, '') || ch;

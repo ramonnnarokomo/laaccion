@@ -19,12 +19,11 @@ interface NavItem {
   template: `
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <div class="site-shell">
-      <div class="topline">
-        <span>PENSAMIENTO · CULTURA · DEMOCRACIA</span>
-        <span>Una publicación independiente</span>
-      </div>
-
       <header class="masthead" #masthead>
+        <div class="topline">
+          <span>PENSAMIENTO · CULTURA · DEMOCRACIA</span>
+          <span>Una publicación independiente</span>
+        </div>
         <div class="masthead-kicker">
           <span>Ideas para comprender<br />nuestro tiempo</span>
           <span>Fundado sobre el pensamiento crítico</span>

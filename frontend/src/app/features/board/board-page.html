@@ -28,7 +28,10 @@
     @let board = flyers(s.data.active, s.data.expired);
     <div class="board-heading">
       <h2>Convocatorias fijadas</h2>
-      <span>{{ board.active.length }} activos · {{ board.expired.length }} pasados</span>
+      <span>
+        {{ board.active.length }} {{ board.active.length === 1 ? 'activo' : 'activos' }} ·
+        {{ board.expired.length }} {{ board.expired.length === 1 ? 'pasado' : 'pasados' }}
+      </span>
     </div>
 
     <section class="board-frame" aria-label="Tablón de anuncios">
@@ -75,13 +78,14 @@
         [href]="f.url"
         target="_blank"
         rel="noopener noreferrer"
-        [attr.aria-label]="f.label"
       >
         <ng-container *ngTemplateOutlet="flyerBody; context: { $implicit: f.item }" />
+        <span class="visually-hidden">{{ f.note }}</span>
       </a>
     } @else {
-      <article class="flyer" [class]="'tone-' + f.item.tone.toLowerCase()" [class.expired]="f.expired" [style.--tilt]="f.tilt" tabindex="0" [attr.aria-label]="f.label">
+      <article class="flyer" [class]="'tone-' + f.item.tone.toLowerCase()" [class.expired]="f.expired" [style.--tilt]="f.tilt">
         <ng-container *ngTemplateOutlet="flyerBody; context: { $implicit: f.item }" />
+        <span class="visually-hidden">{{ f.note }}</span>
       </article>
     }
   </div>

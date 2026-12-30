@@ -14,12 +14,13 @@ describe('tablón', () => {
     expect(safeExternalUrl(null)).toBeNull();
   });
 
-  it('coloca los activos por encima de los pasados y con etiqueta accesible', () => {
+  it('coloca los activos por encima de los pasados y dice en palabras lo que el dibujo solo sugiere', () => {
     const [active] = toFlyers([item(1, 'https://example.org')], false);
     const [expired] = toFlyers([item(2)], true);
     expect(active.z).toBeGreaterThan(expired.z);
-    expect(active.label).toContain('LA CIUDAD EN COMÚN');
-    expect(active.label).toContain('pestaña nueva');
+    expect(active.note).toContain('activo');
+    expect(active.note).toContain('pestaña nueva');
+    expect(expired.note).toContain('pasado');
     expect(expired.url).toBeNull();
   });
 

@@ -30,8 +30,19 @@ html {
 body {
   margin: 0;
   font-family: var(--serif);
-  background: radial-gradient(ellipse at 20% 0%, rgba(165, 140, 97, 0.05), transparent 38%), var(--paper);
+  background: var(--paper);
   min-height: 100vh;
+}
+
+/* Titulares sin una palabra suelta al final y párrafos sin huérfanas (donde el navegador lo admite). */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
 }
 
 a {
@@ -105,7 +116,7 @@ textarea {
 
 .masthead {
   text-align: center;
-  padding: 22px 0 12px;
+  padding: 0 0 12px;
 }
 
 .masthead-kicker {
@@ -114,7 +125,7 @@ textarea {
   gap: 12px;
   font: italic 15px var(--serif);
   color: var(--stone);
-  margin-bottom: 3px;
+  margin: 22px 0 3px;
   text-align: left;
   span:last-child {
     text-align: right;
@@ -168,6 +179,12 @@ textarea {
       background: rgba(121, 47, 54, 0.08);
     }
   }
+  /* Pantallas de portátil pequeño y tableta: que las siete secciones quepan en una línea. */
+  @media (max-width: 1120px) {
+    a {
+      padding-inline: 13px;
+    }
+  }
 }
 
 main {
@@ -183,12 +200,16 @@ main {
   flex-wrap: wrap;
   gap: 12px 24px;
   color: var(--stone);
-  font: 11px var(--sans);
-  letter-spacing: 0.05em;
+  font: 13px/1.5 var(--sans);
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 0 18px;
+  }
+  /* Alto suficiente para acertar con el dedo. */
+  nav a {
+    display: inline-block;
+    padding: 4px 0;
   }
   a:hover {
     color: var(--burgundy);
@@ -200,8 +221,8 @@ main {
 
 .section-label,
 .eyebrow {
-  font: 700 11px var(--sans);
-  letter-spacing: 0.18em;
+  font: 700 13px var(--sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--burgundy);
   margin-bottom: 12px;
@@ -209,10 +230,17 @@ main {
 
 .byline,
 .story-meta {
-  font: 11px var(--sans);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: 14px/1.45 var(--sans);
   color: var(--stone);
+}
+.nobr {
+  white-space: nowrap;
+}
+/* El nombre de la sección es un enlace: con este margen interior se acierta con el dedo. */
+a.section-label,
+a.eyebrow {
+  display: inline-block;
+  padding: 4px 0;
 }
 /* Tablas dentro de los artículos: en móvil se desplazan en horizontal sin ensanchar la página. */
 .prose table {
@@ -261,9 +289,10 @@ main {
 
 .read-link {
   display: inline-block;
+  padding-top: 5px;
   color: var(--burgundy);
-  font: 700 12px var(--sans);
-  letter-spacing: 0.12em;
+  font: 700 13px var(--sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--burgundy);
   padding-bottom: 5px;
@@ -280,8 +309,8 @@ main {
   margin-bottom: 26px;
   h1 {
     font-size: clamp(42px, 6vw, 80px);
-    line-height: 0.95;
-    letter-spacing: -0.05em;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     font-weight: 500;
     margin: 8px 0 12px;
     em {
@@ -309,8 +338,8 @@ main {
   small {
     display: block;
     margin-top: 8px;
-    font: normal 10px var(--sans);
-    letter-spacing: 0.2em;
+    font: normal 13px var(--sans);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: #eadfca;
   }
@@ -359,10 +388,11 @@ main {
   border: 1px solid var(--burgundy);
   background: transparent;
   color: var(--burgundy);
-  font: 700 12px var(--sans);
-  letter-spacing: 0.1em;
+  font: 700 14px var(--sans);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
+  min-height: 44px;
   transition: background 0.15s ease, color 0.15s ease;
   &:hover:not(:disabled) {
     background: rgba(121, 47, 54, 0.08);
@@ -388,10 +418,8 @@ main {
   margin-top: 30px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
-  font: 12px var(--sans);
+  font: 14px var(--sans);
   color: var(--stone);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* ------------------------------------------------------------ Cuerpo de artículo */
@@ -535,20 +563,20 @@ main {
   .topline {
     justify-content: center;
     padding: 12px 0 9px;
-    font-size: 12px;
+    font-size: 13px;
     span:first-child {
       display: none;
     }
   }
   .masthead {
-    padding: 10px 0 2px;
+    padding: 0 0 2px;
   }
   .masthead-kicker,
   .edition {
     display: none;
   }
   .brand-logo {
-    margin: 4px auto 12px;
+    margin: 14px auto 12px;
   }
   /* Secciones en una sola fila que se desliza con el dedo y se queda fija arriba, como en las apps de prensa. */
   .nav {
@@ -577,7 +605,8 @@ main {
       padding: 14px 0 11px;
       border: 0;
       border-bottom: 2px solid transparent;
-      font-size: 11.5px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
       scroll-snap-align: start;
       &:first-child {
         border-left: 0;
@@ -602,11 +631,12 @@ main {
     gap: 10px;
     nav {
       justify-content: center;
+      column-gap: 14px;
     }
   }
   .prose {
-    font-size: 16px;
-    line-height: 1.62;
+    font-size: 18px;
+    line-height: 1.6;
     h2 {
       font-size: 23px;
     }

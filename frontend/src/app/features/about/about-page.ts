@@ -14,7 +14,7 @@ import { CONTACT_EMAIL, EDITORS, ORG_ID, WEBSITE_ID, breadcrumbNode, organizatio
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .about {
-      max-width: 780px;
+      max-width: 700px;
       margin: 0 auto;
     }
     h2 {

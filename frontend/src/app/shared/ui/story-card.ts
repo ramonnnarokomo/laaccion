@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ArticleSummary } from '../../core/api/models';
 import { FechaPipe } from '../../core/util/fecha.pipe';
+import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 
 /** Tarjeta de artículo de los listados (portada, secciones, etiquetas, relacionados). */
 @Component({
   selector: 'app-story-card',
-  imports: [RouterLink, FechaPipe],
+  imports: [RouterLink, FechaPipe, TipografiaPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -29,15 +30,18 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
       }
     }
     .category {
+      display: inline-block;
+      padding: 4px 0;
       color: var(--burgundy);
-      font: 700 11px var(--sans);
-      letter-spacing: 0.13em;
+      font: 700 13px var(--sans);
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
+    h2,
     h3 {
       font-size: 27px;
-      line-height: 1.05;
-      margin: 8px 0 10px;
+      line-height: 1.12;
+      margin: 4px 0 10px;
       font-weight: 600;
       a:hover {
         color: var(--burgundy);
@@ -75,7 +79,7 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
       .story.has-thumb .category {
         grid-area: cat;
       }
-      .story.has-thumb h3 {
+      .story.has-thumb :is(h2, h3) {
         grid-area: title;
       }
       .story.has-thumb p {
@@ -84,10 +88,11 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
       .story.has-thumb .story-meta {
         grid-area: meta;
       }
+      h2,
       h3 {
         font-size: 22px;
-        line-height: 1.1;
-        margin: 6px 0 10px;
+        line-height: 1.15;
+        margin: 2px 0 10px;
       }
     }
   `,
@@ -106,10 +111,14 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
         </a>
       }
       <a class="category" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a>
-      <h3><a [routerLink]="['/articulo', a.slug]">{{ a.title }}</a></h3>
-      <p>{{ a.dek || a.summary }}</p>
+      @if (level() === 2) {
+        <h2><a [routerLink]="['/articulo', a.slug]">{{ a.title | tipografia }}</a></h2>
+      } @else {
+        <h3><a [routerLink]="['/articulo', a.slug]">{{ a.title | tipografia }}</a></h3>
+      }
+      <p>{{ a.dek || a.summary | tipografia }}</p>
       <div class="story-meta">
-        Por {{ a.author }} · <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time> · {{ a.readingMinutes }} min
+        Por {{ a.author }} · <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time> · {{ a.readingMinutes }}&nbsp;min
       </div>
     </article>
   `,
@@ -117,4 +126,6 @@ import { FechaPipe } from '../../core/util/fecha.pipe';
 export class StoryCard {
   readonly article = input.required<ArticleSummary>();
   readonly showImage = input(true);
+  /** Nivel del titular: 2 en las páginas donde las tarjetas van justo debajo del título (no saltar de h1 a h3). */
+  readonly level = input<2 | 3>(3);
 }

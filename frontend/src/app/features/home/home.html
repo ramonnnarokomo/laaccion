@@ -21,15 +21,13 @@
     <section class="lead-grid">
       <article class="lead-copy">
         <a class="section-label" [routerLink]="['/seccion', lead.category.slug]">{{ lead.category.name }}</a>
-        <h2 class="lead-title" [style.--word-em]="wordEm(lead.title)"><a [routerLink]="['/articulo', lead.slug]">{{ lead.title }}</a></h2>
+        <h2 class="lead-title" [style.--word-em]="wordEm(lead.title)"><a [routerLink]="['/articulo', lead.slug]">{{ lead.title | tipografia }}</a></h2>
         @if (lead.dek) {
-          <p class="dek">{{ lead.dek }}</p>
+          <p class="dek">{{ lead.dek | tipografia }}</p>
         }
         <div class="byline">
-          Por {{ lead.author }} · <time [attr.datetime]="lead.publishedAt">{{ lead.publishedAt | fecha }}</time> · {{ lead.readingMinutes }} min
+          Por {{ lead.author }} · <time [attr.datetime]="lead.publishedAt">{{ lead.publishedAt | fecha }}</time> · {{ lead.readingMinutes }}&nbsp;min
         </div>
-        <p class="summary">{{ lead.summary }}</p>
-        <a class="read-link" [routerLink]="['/articulo', lead.slug]">Leer el artículo&nbsp; ↗</a>
       </article>
 
       <a class="feature-art" [routerLink]="['/articulo', lead.slug]" tabindex="-1" aria-hidden="true" [class.has-image]="!!lead.imageUrl">
@@ -41,11 +39,16 @@
         }
       </a>
 
+      <div class="lead-more">
+        <p class="summary">{{ lead.summary | tipografia }}</p>
+        <a class="read-link" [routerLink]="['/articulo', lead.slug]">Leer el artículo&nbsp; ↗</a>
+      </div>
+
       <aside class="side-note">
         @if (l.side; as side) {
           <a class="section-label" [routerLink]="['/seccion', side.category.slug]">{{ side.category.name }}</a>
-          <h2><a [routerLink]="['/articulo', side.slug]">{{ side.title }}</a></h2>
-          <p>{{ side.dek || side.summary }}</p>
+          <h2 [style.--word-em]="wordEm(side.title)"><a [routerLink]="['/articulo', side.slug]">{{ side.title | tipografia }}</a></h2>
+          <p>{{ side.dek || side.summary | tipografia }}</p>
           <div class="story-meta side-byline">
             Por {{ side.author }} · <time [attr.datetime]="side.publishedAt">{{ side.publishedAt | fecha }}</time>
           </div>

@@ -1,13 +1,19 @@
 .lead-grid {
   display: grid;
-  grid-template-columns: minmax(250px, 0.95fr) minmax(340px, 1.5fr) minmax(190px, 0.65fr);
-  gap: 26px;
-  align-items: stretch;
+  grid-template-columns: minmax(250px, 1.15fr) minmax(320px, 1.3fr) minmax(190px, 0.65fr);
+  /* El resumen va debajo de la ilustración: así llena su columna sin tener que estirarla ni recortarla. */
+  grid-template-areas:
+    'copy art side'
+    'copy more side';
+  grid-template-rows: auto 1fr;
+  gap: 0 26px;
+  align-items: start;
   border-bottom: 1px solid var(--line);
   padding-bottom: 27px;
 }
 .lead-copy {
-  padding: 8px 0;
+  grid-area: copy;
+  padding: 0;
   // El titular mide su columna (cqi) para no salirse aunque tenga una palabra muy larga.
   container-type: inline-size;
   .section-label {
@@ -15,10 +21,10 @@
   }
 }
 .lead-title {
-  font-size: min(clamp(38px, 4.5vw, 66px), calc(100cqi / var(--word-em, 1)));
+  font-size: min(clamp(34px, 4vw, 58px), calc(100cqi / var(--word-em, 1)));
   overflow-wrap: break-word;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   font-weight: 600;
   margin: 0 0 18px;
   a:hover {
@@ -27,18 +33,23 @@
 }
 .dek {
   font-size: clamp(19px, 2vw, 25px);
-  line-height: 1.2;
+  line-height: 1.32;
   font-style: italic;
   color: var(--burgundy);
   margin: 0 0 18px;
 }
 .summary {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.55;
-  margin: 20px 0;
+  margin: 16px 0 12px;
+}
+.lead-more {
+  grid-area: more;
 }
 .feature-art {
-  min-height: 370px;
+  grid-area: art;
+  /* La proporción de las ilustraciones: antes se estiraba hasta el alto del texto y las recortaba. */
+  aspect-ratio: 3 / 2;
   position: relative;
   overflow: hidden;
   background: linear-gradient(135deg, rgba(165, 140, 97, 0.16), rgba(121, 47, 54, 0.08));
@@ -81,20 +92,23 @@
   right: 15px;
   display: flex;
   justify-content: space-between;
-  font: 10px var(--sans);
-  letter-spacing: 0.12em;
+  font: 12px var(--sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--stone);
 }
 .side-note {
+  grid-area: side;
+  align-self: stretch;
+  container-type: inline-size;
   border-left: 1px solid var(--line);
-  padding: 8px 0 8px 20px;
+  padding: 0 0 8px 20px;
   .side-byline {
     margin: -4px 0 12px;
   }
   h2 {
-    font-size: 25px;
-    line-height: 1.05;
+    font-size: min(25px, calc(100cqi / var(--word-em, 1)));
+    line-height: 1.12;
     color: var(--burgundy);
     margin: 0 0 12px;
   }
@@ -136,9 +150,14 @@
 @media (max-width: 900px) {
   .lead-grid {
     grid-template-columns: 1fr 1.25fr;
+    grid-template-areas:
+      'copy art'
+      'copy more'
+      'side side';
+    grid-template-rows: auto 1fr auto;
   }
   .side-note {
-    grid-column: 1 / -1;
+    margin-top: 22px;
     border-left: 0;
     border-top: 1px solid var(--line);
     padding: 18px 0 0;
@@ -152,21 +171,16 @@
 }
 @media (max-width: 620px) {
   .lead-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'art' 'copy' 'more' 'side';
+    grid-template-rows: none;
     padding-bottom: 22px;
   }
   /* En móvil la imagen abre la portada, a todo el ancho de la pantalla. */
   .feature-art {
-    grid-row: 1;
-    min-height: 0;
-    aspect-ratio: 3 / 2;
-    margin: 0 calc(-1 * var(--gutter));
+    margin: 0 calc(-1 * var(--gutter)) 12px;
     border-left: 0;
     border-right: 0;
-  }
-  .lead-copy {
-    padding: 0;
   }
   .lead-title {
     font-size: min(40px, calc(100cqi / var(--word-em, 1)));
@@ -180,11 +194,10 @@
     margin: 14px 0 16px;
   }
   .side-note {
-    grid-column: auto;
     border-top: 2px solid var(--ink);
     padding-top: 16px;
     h2 {
-      font-size: 26px;
+      font-size: min(26px, calc(100cqi / var(--word-em, 1)));
     }
   }
   .small-rule {

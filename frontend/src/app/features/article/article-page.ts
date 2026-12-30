@@ -7,6 +7,7 @@ import { ContentService } from '../../core/api/content.service';
 import { SeoService, absoluteUrl } from '../../core/seo/seo.service';
 import { WEBSITE_ID, authorNode, breadcrumbNode, findEditor, organizationNode } from '../../core/seo/site-data';
 import { FechaPipe } from '../../core/util/fecha.pipe';
+import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { injectHttpStatus } from '../../core/util/http-status';
 import { LoadState, toLoadState } from '../../core/util/load-state';
 import { EmbedFacades } from '../../shared/ui/article-html';
@@ -16,7 +17,7 @@ import { StoryCard } from '../../shared/ui/story-card';
 
 @Component({
   selector: 'app-article-page',
-  imports: [RouterLink, FechaPipe, ArticleHtmlPipe, EmbedFacades, StoryCard],
+  imports: [RouterLink, FechaPipe, TipografiaPipe, ArticleHtmlPipe, EmbedFacades, StoryCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './article-page.scss',
   templateUrl: './article-page.html',

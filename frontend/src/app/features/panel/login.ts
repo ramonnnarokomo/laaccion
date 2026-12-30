@@ -13,7 +13,7 @@ import { TurnstileService } from '../../core/util/turnstile.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './panel.scss',
   template: `
-    <div class="login">
+    <main class="login">
       <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
         <img src="/img/logo-560.webp" width="280" height="93" alt="LA ACCIÓN" />
         <h1>Panel editorial</h1>
@@ -35,7 +35,7 @@ import { TurnstileService } from '../../core/util/turnstile.service';
         </button>
         <a class="login-back" href="/">← Volver a la web</a>
       </form>
-    </div>
+    </main>
   `,
 })
 export class Login {
