@@ -22,6 +22,8 @@ const OTHER_EM: Record<string, number> = {
 const SAFETY = 1.05;
 /** Los titulares llevan las letras juntas (--letras-titular); las mayúsculas, menos: se cuenta lo mínimo. */
 const LETTER_SPACING = 0.007;
+/** El espacio, ya con --palabras-titular y --letras-titular descontados. */
+const SPACE_EM = 0.24;
 
 function charEm(ch: string): number {
   const base = ch.normalize('NFD').replace(/[̀-ͯ]/g, '') || ch;
@@ -33,18 +35,36 @@ function charEm(ch: string): number {
   return OTHER_EM[ch] ?? 0.6;
 }
 
+function wordEm(word: string): number {
+  let em = 0;
+  for (const ch of word) em += charEm(ch) * SAFETY - LETTER_SPACING;
+  return em;
+}
+
 /**
  * Ancho estimado, en em, de la palabra más larga del titular. En el CSS:
  * font-size: min(<tamaño normal>, calc(100cqi / var(--word-em)))
  */
 export function longestWordEm(title: string): number {
-  let max = 0;
-  for (const word of title.split(/\s+/)) {
-    let em = 0;
-    for (const ch of word) em += charEm(ch) * SAFETY - LETTER_SPACING;
-    max = Math.max(max, em);
-  }
+  const max = Math.max(0, ...title.split(/\s+/).map(wordEm));
   return Math.ceil(max * 100) / 100;
+}
+
+/** Líneas que ocupa el titular en una columna de ese ancho, en em del tamaño normal. */
+export function headlineLines(title: string, columnEm: number): number {
+  const column = columnEm / headlineScale(title);
+  let lines = 1;
+  let used = 0;
+  for (const word of title.trim().split(/\s+/)) {
+    const em = wordEm(word);
+    if (used && used + SPACE_EM + em > column) {
+      lines++;
+      used = em;
+    } else {
+      used += (used ? SPACE_EM : 0) + em;
+    }
+  }
+  return lines;
 }
 
 /**

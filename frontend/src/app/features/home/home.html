@@ -21,7 +21,7 @@
       <article class="apertura" [class.sin-imagen]="!lead.imageUrl">
         <h2 class="titular" [style.--word-em]="wordEm(lead.title)" [style.--escala]="escala(lead.title)"><a [routerLink]="['/articulo', lead.slug]">{{ lead.title | tipografia }}</a></h2>
         @if (lead.imageUrl) {
-          <a class="imagen" [routerLink]="['/articulo', lead.slug]" tabindex="-1" aria-hidden="true">
+          <a class="imagen" [routerLink]="['/articulo', lead.slug]" [style.--proporcion]="proporcion(lead)" tabindex="-1" aria-hidden="true">
             <img [src]="lead.imageUrl" [attr.width]="lead.imageWidth" [attr.height]="lead.imageHeight" [attr.alt]="lead.imageAlt || ''" fetchpriority="high" decoding="async" />
           </a>
         }
@@ -36,6 +36,20 @@
             >,
             <time [attr.datetime]="lead.publishedAt">{{ lead.publishedAt | fecha }}</time>
           </p>
+          @if (l.extras.length) {
+            <ul class="extras" aria-label="Más artículos para leer">
+              @for (a of l.extras; track a.slug) {
+                <li>
+                  <h3 [style.--escala]="escala(a.title)"><a [routerLink]="['/articulo', a.slug]">{{ a.title | tipografia }}</a></h3>
+                  <p class="story-meta firma">
+                    <a class="en-seccion" [routerLink]="['/seccion', a.category.slug]">{{ a.category.name }}</a
+                    >,
+                    <time [attr.datetime]="a.publishedAt">{{ a.publishedAt | fecha }}</time>
+                  </p>
+                </li>
+              }
+            </ul>
+          }
         </div>
       </article>
 

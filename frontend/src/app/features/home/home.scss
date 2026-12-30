@@ -14,9 +14,9 @@
     'titular titular'
     'entradilla entradilla'
     'imagen texto';
+  /* La última fila llega hasta donde llegue la columna de la derecha: la foto y los extras llenan lo que sobre. */
+  grid-template-rows: auto auto 1fr;
   gap: 0 28px;
-  align-items: start;
-  align-content: start;
   // El titular mide su columna (cqi) para no salirse aunque tenga una palabra muy larga.
   container-type: inline-size;
   &.sin-imagen {
@@ -37,15 +37,20 @@
   }
   .imagen {
     grid-area: imagen;
+    /* A su altura natural ocupa 60,6cqi entre su proporción; con vez y media, pierde como mucho un tercio del ancho. */
+    max-height: calc(91cqi / var(--proporcion, 0.5));
     background: var(--cream);
     img {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
     }
   }
   .texto {
     grid-area: texto;
+    display: flex;
+    flex-direction: column;
   }
   .entradilla {
     grid-area: entradilla;
@@ -61,6 +66,59 @@
 }
 .firma {
   margin: 0;
+}
+
+/*
+ * Titulares para el hueco de un resumen corto. La lista ocupa lo que sobre en la columna, sin pedir sitio, y enseña
+ * solo los que caben enteros: cada uno mide 108 px con el titular a dos líneas (156 en una columna estrecha, con tres
+ * líneas y la fecha partida). Los demás no están en la página ni para el teclado.
+ */
+.extras {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container: extras / size;
+  li {
+    display: none;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  h3 {
+    margin: 0 0 5px;
+    font-size: calc(20px * var(--escala, 1));
+    line-height: 1.08;
+    a:hover {
+      color: var(--burgundy);
+    }
+  }
+}
+@container extras (min-width: 260px) and (min-height: 110px) {
+  .extras li:nth-child(1) {
+    display: block;
+  }
+}
+@container extras (min-width: 260px) and (min-height: 218px) {
+  .extras li:nth-child(2) {
+    display: block;
+  }
+}
+@container extras (min-width: 260px) and (min-height: 326px) {
+  .extras li:nth-child(3) {
+    display: block;
+  }
+}
+@container extras (min-height: 158px) {
+  .extras li:nth-child(1) {
+    display: block;
+  }
+}
+@container extras (min-height: 316px) {
+  .extras li:nth-child(2) {
+    display: block;
+  }
 }
 
 .lateral {
@@ -109,6 +167,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'imagen' 'titular' 'entradilla' 'texto';
     .imagen {
+      max-height: none;
       margin: 0 calc(-1 * var(--gutter)) 16px;
     }
     .titular {

@@ -3,14 +3,50 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ArticleSummary } from '../../core/api/models';
 import { ContentService } from '../../core/api/content.service';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, SITE_NAME } from '../../core/seo/seo.service';
 import { organizationNode, websiteNode } from '../../core/seo/site-data';
 import { FechaPipe } from '../../core/util/fecha.pipe';
 import { TipografiaPipe } from '../../core/util/tipografia.pipe';
 import { toLoadState } from '../../core/util/load-state';
-import { headlineScale, longestWordEm } from '../../shared/ui/headline-fit';
+import { headlineLines, headlineScale, longestWordEm } from '../../shared/ui/headline-fit';
 import { EncuestaAbierta } from '../../shared/ui/encuesta-abierta';
 import { StoryCard } from '../../shared/ui/story-card';
+
+/** Artículos de la portada. Los que vienen detrás son los candidatos a acompañar al que abre. */
+const EN_PORTADA = 14;
+const PEDIDOS = 30;
+
+export interface Portada {
+  lead: ArticleSummary | null;
+  /** Titulares para el hueco que queda junto al que abre cuando su resumen es corto. */
+  extras: ArticleSummary[];
+  side: ArticleSummary | null;
+  grid: ArticleSummary[];
+  more: ArticleSummary[];
+}
+
+/** Portada: el destacado más reciente abre; si no hay destacados, el último publicado. */
+export function repartePortada(articulos: ArticleSummary[]): Portada {
+  const list = articulos.slice(0, EN_PORTADA);
+  if (!list.length) return { lead: null, extras: [], side: null, grid: [], more: [] };
+  const leadIndex = Math.max(0, list.findIndex((a) => a.featured));
+  const [lead] = list.splice(leadIndex, 1);
+  const side = list.shift() ?? null;
+  return { lead, extras: elegirExtras(lead, articulos.slice(EN_PORTADA)), side, grid: list.slice(0, 3), more: list.slice(3) };
+}
+
+/**
+ * Solo artículos que ya no salen en la portada: así nada se repite, y si no caben tampoco falta nada. Primero los que
+ * firma alguien, que aguantan mejor el paso de los días que una noticia de la redacción, y entre ellos los de la misma
+ * sección. El titular tiene que caber en dos líneas de su columna (260 px con letra de 20): ver .extras en home.scss.
+ */
+function elegirExtras(lead: ArticleSummary, resto: ArticleSummary[]): ArticleSummary[] {
+  const puntos = (a: ArticleSummary) => (a.author !== SITE_NAME ? 2 : 0) + (a.category.slug === lead.category.slug ? 1 : 0);
+  return resto
+    .filter((a) => headlineLines(a.title, 13) <= 2)
+    .sort((a, b) => puntos(b) - puntos(a))
+    .slice(0, 3);
+}
 
 @Component({
   selector: 'app-home',
@@ -34,19 +70,15 @@ export class Home {
     });
   }
 
-  protected readonly state = toSignal(toLoadState(this.content.articles({ size: 14 })), {
+  protected readonly state = toSignal(toLoadState(this.content.articles({ size: PEDIDOS })), {
     requireSync: true,
   });
 
-  /** Portada: el destacado más reciente abre; si no hay destacados, el último publicado. */
   protected readonly layout = computed(() => {
     const s = this.state();
-    if (s.status !== 'ok') return null;
-    const list = [...s.data.content];
-    if (!list.length) return { lead: null, side: null, grid: [] as ArticleSummary[], more: [] as ArticleSummary[] };
-    const leadIndex = Math.max(0, list.findIndex((a) => a.featured));
-    const [lead] = list.splice(leadIndex, 1);
-    const side = list.shift() ?? null;
-    return { lead, side, grid: list.slice(0, 3), more: list.slice(3) };
+    return s.status === 'ok' ? repartePortada(s.data.content) : null;
   });
+  /** La foto que abre puede crecer hasta perder un tercio por los lados. Sin medidas guardadas, no hay límite que calcular. */
+  protected readonly proporcion = (a: ArticleSummary) =>
+    a.imageWidth && a.imageHeight ? a.imageWidth / a.imageHeight : null;
 }
