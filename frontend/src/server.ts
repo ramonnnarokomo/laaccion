@@ -118,24 +118,28 @@ if (existsSync(browserDistFolder)) {
   }
 }
 
+/** De aquí saca las fotos libres el buscador del panel (busca-foto.ts). Las páginas públicas no lo necesitan. */
+const PHOTO_HOSTS = ['https://commons.wikimedia.org', 'https://upload.wikimedia.org'];
+
 /** CSP de las páginas pintadas en el servidor: solo se permiten los scripts en línea de Angular. */
-function ssrPageCsp(html: string): string {
+function ssrPageCsp(html: string, isPanel: boolean): string {
   // En desarrollo no hay páginas prerenderizadas (y no se expone a nadie): se permiten los que haya.
-  return pageCsp(IS_PROD && trustedScripts.size ? allowedScriptHashes(html, trustedScripts) : allScriptHashes(html));
+  const scripts = IS_PROD && trustedScripts.size ? allowedScriptHashes(html, trustedScripts) : allScriptHashes(html);
+  return pageCsp(scripts, isPanel ? PHOTO_HOSTS : []);
 }
 
 /**
  * CSP de las páginas. Los <script> en línea se permiten uno a uno, por su huella SHA-256: así no hace
  * falta 'unsafe-inline' en scripts. (security.autoCsp de Angular no se puede usar con SSR.)
  */
-function pageCsp(scriptHashes: string[]): string {
+function pageCsp(scriptHashes: string[], connectHosts: string[] = []): string {
   return [
     "default-src 'self'",
     `script-src 'self' ${scriptHashes.join(' ')} https://challenges.cloudflare.com`.replace(/\s+/g, ' '),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' https://challenges.cloudflare.com${IS_PROD ? '' : ' ws: wss:'}`,
+    ['connect-src', "'self'", 'https://challenges.cloudflare.com', ...connectHosts, ...(IS_PROD ? [] : ['ws:', 'wss:'])].join(' '),
     `frame-src ${FRAME_HOSTS.join(' ')}`,
     "media-src 'self' https:",
     "worker-src 'self' blob:",
@@ -621,8 +625,8 @@ app.use((req, res, next) => {
     .then(async (response) => {
       if (!response) return next();
       const headers = new Headers(response.headers);
+      const isPanel = req.path === '/panel' || req.path.startsWith('/panel/');
       if (!headers.has('cache-control')) {
-        const isPanel = req.path === '/panel' || req.path.startsWith('/panel/');
         // HTML vivo: caché corta en CDN; nunca en el panel ni en errores del servidor.
         headers.set(
           'Cache-Control',
@@ -633,7 +637,7 @@ app.use((req, res, next) => {
         return writeResponseToNodeResponse(new Response(response.body, { status: response.status, headers }), res);
       }
       const html = await response.text();
-      headers.set('Content-Security-Policy', ssrPageCsp(html));
+      headers.set('Content-Security-Policy', ssrPageCsp(html, isPanel));
       headers.delete('content-length');
       return writeResponseToNodeResponse(new Response(html, { status: response.status, headers }), res);
     })

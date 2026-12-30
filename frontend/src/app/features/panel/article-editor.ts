@@ -10,6 +10,7 @@ import { fieldErrors, errorMessage } from '../../core/util/load-state';
 import { ArticleHtmlPipe } from '../../shared/ui/safe-html.pipe';
 import { EmbedFacades } from '../../shared/ui/article-html';
 import { AiAssist } from './shared/ai-assist';
+import { FotoConCredito } from './shared/busca-foto';
 import { FieldError } from './shared/field-error';
 import { ImagePicker } from './shared/image-picker';
 import { SLUG_PATTERN, fromLocalInput, parseTags, toLocalInput } from './shared/panel-util';
@@ -195,6 +196,19 @@ export class ArticleEditor {
       const alt = prompt('Texto alternativo de la imagen (qué se ve en ella):') ?? '';
       this.editorRef()?.insertImage(img.url, alt.trim());
     }
+    this.picker.set(null);
+  }
+
+  /** Foto libre del buscador: llega con su pie (para retocarlo), su autor y su enlace. */
+  protected onFound(foto: FotoConCredito): void {
+    this.form.patchValue({
+      featuredImageId: foto.imagen.id,
+      featuredImageUrl: foto.imagen.url,
+      featuredImageAlt: foto.pie,
+      featuredImageCredit: foto.credito,
+      featuredImageCreditUrl: foto.enlace,
+    });
+    this.form.markAsDirty();
     this.picker.set(null);
   }
 

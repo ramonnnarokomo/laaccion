@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, 
 import { AdminService } from '../../../core/api/admin.service';
 import { ImageInfo } from '../../../core/api/models';
 import { errorMessage } from '../../../core/util/load-state';
+import { BuscaFoto, FotoConCredito } from './busca-foto';
 
-/** Ventana para elegir una imagen de la biblioteca o subir una nueva. */
+/** Ventana para elegir una imagen de la biblioteca, subir una nueva o buscar una foto libre. */
 @Component({
   selector: 'app-image-picker',
+  imports: [BuscaFoto],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
@@ -26,18 +28,23 @@ import { errorMessage } from '../../../core/util/load-state';
         @if (error()) {
           <p class="form-error" role="alert">{{ error() }}</p>
         }
-        <div class="image-grid">
-          @for (img of images(); track img.id) {
-            <button type="button" class="image-tile" (click)="picked.emit(img)">
-              <img [src]="img.url" alt="" loading="lazy" />
-              <span>{{ img.width }}×{{ img.height }}</span>
-            </button>
-          } @empty {
-            <p class="muted">Todavía no hay imágenes. Sube la primera.</p>
+        @if (credits()) {
+          <app-busca-foto (usada)="found.emit($event)" />
+        }
+        @if (!busca()?.fotos()) {
+          <div class="image-grid">
+            @for (img of images(); track img.id) {
+              <button type="button" class="image-tile" (click)="picked.emit(img)">
+                <img [src]="img.url" alt="" loading="lazy" />
+                <span>{{ img.width }}×{{ img.height }}</span>
+              </button>
+            } @empty {
+              <p class="muted">Todavía no hay imágenes. Sube la primera.</p>
+            }
+          </div>
+          @if (hasMore()) {
+            <button class="btn" type="button" (click)="loadMore()">Cargar más</button>
           }
-        </div>
-        @if (hasMore()) {
-          <button class="btn" type="button" (click)="loadMore()">Cargar más</button>
         }
       </div>
     }
@@ -46,9 +53,13 @@ import { errorMessage } from '../../../core/util/load-state';
 export class ImagePicker {
   private readonly admin = inject(AdminService);
   readonly open = input(false);
+  /** Donde se puede poner el autor debajo (la imagen principal), además se buscan fotos libres. */
+  readonly credits = input(false);
   readonly picked = output<ImageInfo>();
+  readonly found = output<FotoConCredito>();
   readonly closed = output<void>();
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
+  protected readonly busca = viewChild(BuscaFoto);
   protected readonly images = signal<ImageInfo[]>([]);
   protected readonly hasMore = signal(false);
   protected readonly uploading = signal(false);

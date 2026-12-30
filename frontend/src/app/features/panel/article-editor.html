@@ -180,7 +180,13 @@
   </form>
 }
 
-<app-image-picker [open]="picker() !== null" (picked)="onPicked($event)" (closed)="picker.set(null)" />
+<app-image-picker
+  [open]="picker() !== null"
+  [credits]="picker() === 'featured'"
+  (picked)="onPicked($event)"
+  (found)="onFound($event)"
+  (closed)="picker.set(null)"
+/>
 
 <app-ai-assist
   [field]="assistant()"

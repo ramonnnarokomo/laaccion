@@ -50,6 +50,7 @@
 @media screen and (min-width: 1024px) and (pointer: fine) {
   :root {
     --tamano: 0.9;
+    --alto-fija: calc(50px / var(--tamano)); /* 50 px justos en pantalla: con decimales, la barra se ve borrosa */
   }
 }
 app-public-layout {
@@ -292,7 +293,8 @@ textarea {
     }
   }
 }
-/* Barra fija: entra por arriba cuando la cabecera sale de la pantalla. Lleva las secciones que caben en una
+/* Barra fija: aparece cuando la cabecera sale de la pantalla. Sin animación de entrada: Chrome dibujaba el texto
+   en movimiento, a medio píxel, y se quedaba borroso hasta pasar el ratón por encima. Lleva las secciones que caben en una
    línea; las demás están en el menú. */
 .fija {
   position: fixed;
@@ -301,10 +303,6 @@ textarea {
   height: var(--alto-fija);
   background: var(--paper);
   border-bottom: 3px solid var(--filete);
-  transition: translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-  @starting-style {
-    translate: 0 -100%;
-  }
   .logo-letras img {
     width: 150px;
   }
@@ -849,8 +847,5 @@ main {
   }
   .skeleton {
     animation: none;
-  }
-  .fija {
-    transition: none;
   }
 }
