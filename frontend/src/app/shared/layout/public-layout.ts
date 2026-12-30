@@ -5,8 +5,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { CONTACT_EMAIL, EDITORS, SOCIAL_LINKS } from '../../core/seo/site-data';
+import { CONTACT_EMAIL, EDITORS } from '../../core/seo/site-data';
 import { formatFecha } from '../../core/util/fecha.pipe';
+import { Redes } from '../ui/redes';
 import { MenuLateral } from './menu-lateral';
 
 interface NavItem {
@@ -26,7 +27,7 @@ const ALTO_FIJA = 56;
  */
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MenuLateral],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MenuLateral, Redes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -120,10 +121,8 @@ const ALTO_FIJA = 56;
         </nav>
         <nav aria-label="Contacto y redes">
           <a [href]="'mailto:' + email">Escríbenos</a>
-          @for (red of redes; track red.url) {
-            <a [href]="red.url" target="_blank" rel="noopener">{{ red.nombre }}</a>
-          }
           <a href="/rss.xml">RSS</a>
+          <app-redes />
         </nav>
       </footer>
     </div>
@@ -158,7 +157,6 @@ export class PublicLayout {
   /** «Alberto Marín Burguillo, … y …»: en el pie de todas las páginas, para lectores y buscadores. */
   protected readonly editors = new Intl.ListFormat('es', { type: 'conjunction' }).format(EDITORS.map((e) => e.name));
   protected readonly email = CONTACT_EMAIL;
-  protected readonly redes = SOCIAL_LINKS;
 
   protected readonly nav: NavItem[] = [
     { label: 'La Acción', link: '/seccion/la-accion' },

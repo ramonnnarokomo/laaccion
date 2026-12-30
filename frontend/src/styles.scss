@@ -42,7 +42,19 @@
   --sans: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
   --shell: 1280px;
   --gutter: 34px;
+  --tamano: 1;
   color-scheme: light;
+}
+/* En un ordenador, todo el periódico un 10 % más pequeño: cabe más en la primera pantalla (como al 90 % del
+   navegador). En el móvil y la tableta, tamaño entero. Para cambiarlo, basta con este número. */
+@media screen and (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --tamano: 0.9;
+  }
+}
+app-public-layout {
+  display: block;
+  zoom: var(--tamano);
 }
 
 *,
@@ -130,7 +142,7 @@ textarea {
   padding: 10px 16px;
   background: var(--burgundy);
   color: var(--paper);
-  font: 700 13px var(--sans);
+  font: 700 13.4px var(--sans);
   &:focus {
     top: 12px;
   }
@@ -181,7 +193,7 @@ textarea {
   margin-bottom: 16px;
   padding: 13px 0 11px;
   border-bottom: 1px solid var(--line);
-  font: italic 13px/1.4 var(--serif);
+  font: italic 13.4px/1.4 var(--serif);
   letter-spacing: 0.03em;
   color: var(--stone);
 }
@@ -226,7 +238,7 @@ textarea {
   gap: 16px;
   padding: 0 0 13px;
   border-bottom: 1px solid var(--line);
-  font: 13px/1.4 var(--serif);
+  font: 13.4px/1.4 var(--serif);
   color: var(--stone);
   .fecha {
     font: 14px/1.4 var(--sans);
@@ -381,7 +393,7 @@ main {
     max-width: 40ch;
     margin: 14px 0 0;
   }
-  nav a {
+  nav > a {
     display: block;
     width: fit-content;
     padding: 5px 0;
@@ -429,7 +441,7 @@ main {
   font-size: 32px;
   line-height: 1.05;
   margin: 0 0 24px;
-  padding-bottom: 14px;
+  padding-bottom: 18px;
 }
 /* Tablas dentro de los artículos: en móvil se desplazan en horizontal sin ensanchar la página. */
 .prose table {
@@ -490,23 +502,20 @@ main {
   }
 }
 
-/* Título de sección: debajo, una raya fina a todo lo ancho que arranca con un tramo grueso. */
+/* Título de sección: debajo, un filete doble de imprenta (dos rayas finas) de lado a lado. */
 .page-head,
 .titulo-bloque {
   position: relative;
-  border-bottom: 1px solid var(--ink);
   &::after {
     content: '';
     position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: min(236px, 45%);
+    inset: auto 0 0;
     height: 5px;
-    background: var(--ink);
+    border-block: 1px solid var(--ink);
   }
 }
 .page-head {
-  padding-bottom: 20px;
+  padding-bottom: 24px;
   margin-bottom: 30px;
   h1 {
     font-size: clamp(34px, 4.2vw, 50px);
@@ -648,7 +657,7 @@ main {
   figure {
     margin: 1.6em 0;
     figcaption {
-      font: 13px var(--sans);
+      font: 13.4px var(--sans);
       color: var(--stone);
       margin-top: 8px;
     }
@@ -699,7 +708,7 @@ main {
   border: 1px solid var(--paper);
   background: var(--burgundy);
   color: var(--paper);
-  font: 700 13px var(--sans);
+  font: 700 13.4px var(--sans);
   cursor: pointer;
   &:hover {
     background: #5f1619;

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CONTACT_EMAIL, SOCIAL_LINKS } from '../../core/seo/site-data';
+import { CONTACT_EMAIL } from '../../core/seo/site-data';
+import { Redes } from '../ui/redes';
 import { RatoLectura } from './rato-lectura';
 import { TemasMenu } from './temas-menu';
 
@@ -18,7 +19,7 @@ interface Seccion {
  */
 @Component({
   selector: 'app-menu-lateral',
-  imports: [RouterLink, RouterLinkActive, RatoLectura, TemasMenu],
+  imports: [RouterLink, RouterLinkActive, RatoLectura, TemasMenu, Redes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Volver atrás (o el gesto del móvil) con el menú abierto lo cierra: no se queda tapando la otra página.
   host: { '(window:popstate)': 'cerrar()' },
@@ -51,7 +52,7 @@ interface Seccion {
     }
     dialog {
       width: min(400px, 90vw);
-      height: 100dvh;
+      height: calc(100dvh / var(--tamano)); /* la altura entera de la pantalla, sea cual sea el tamaño */
       max-width: none;
       max-height: none;
       margin: 0;
@@ -136,7 +137,7 @@ interface Seccion {
     /* Dos columnas que se leen de arriba abajo: el periódico a la izquierda, cómo encontrarnos a la derecha. */
     .doble {
       display: grid;
-      grid-template: repeat(5, auto) / 1fr 1fr;
+      grid-template: repeat(3, auto) / 1fr 1fr;
       grid-auto-flow: column;
     }
     a:hover,
@@ -183,10 +184,8 @@ interface Seccion {
             <li><a routerLink="/cookies" (click)="cerrar()">Cookies</a></li>
             <li><a href="/rss.xml">RSS</a></li>
             <li><a [href]="'mailto:' + email">Escríbenos</a></li>
-            @for (red of redes; track red.url) {
-              <li><a [href]="red.url" target="_blank" rel="noopener">{{ red.nombre }}</a></li>
-            }
           </ul>
+          <app-redes />
         </nav>
       </div>
     </dialog>
@@ -195,7 +194,6 @@ interface Seccion {
 export class MenuLateral {
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   protected readonly email = CONTACT_EMAIL;
-  protected readonly redes = SOCIAL_LINKS;
 
   protected readonly secciones: readonly Seccion[] = [
     { nombre: 'La Acción', enlace: '/seccion/la-accion', que: 'Ideas y actualidad' },
